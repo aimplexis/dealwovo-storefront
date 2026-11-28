@@ -1,4 +1,5 @@
 import "server-only";
+import {validStripeWriterToken} from "./stripe-test-credentials";
 import {createClient} from "@supabase/supabase-js";
 import type {TestPaymentStore,StoredTestOrder} from "./stripe-test-flow";
 import type {StripeTestConfig} from "./stripe-checkout";
@@ -9,12 +10,10 @@ export function stripeTestConfig():StripeTestConfig{
 // A dedicated restricted PostgREST JWT is required. Never fall back to service_role or a browser key.
 export function stripeTestStore():TestPaymentStore|null{
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL, key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,token=process.env.DEALWOVO_STRIPE_TEST_WRITER_TOKEN;
- if(!url||!key||!token)return null;
+ if(!stripeTestConfig().enabled||!url||!key||!token||!validStripeWriterToken(token))return null;
  try{
   const u=new URL(url);if(u.protocol!=="https:"||u.username||u.password||u.port||u.pathname!=="/"||u.search||u.hash)return null;
-  const payload=JSON.parse(Buffer.from(token.split(".")[1]??"","base64url").toString("utf8"));
-  if(payload.role!=="dealwovo_stripe_test_writer"||!Number.isFinite(payload.exp)||payload.exp<=Date.now()/1000)return null;
-  const db=createClient(url,key,{accessToken:async()=>token,auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const db=createClient(url,key,{accessToken:async()=>{if(!validStripeWriterToken(token))throw Error("Test writer credential expired");return token;},auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   return {
    async get(id):Promise<StoredTestOrder|null>{
     const {data,error}=await db.from("retail_stripe_test_orders").select("id,total_cents,currency,checkout_session_id,payment_ref").eq("id",id).maybeSingle();
