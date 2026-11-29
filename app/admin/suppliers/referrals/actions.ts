@@ -38,3 +38,12 @@ export async function suspendAgreement(f:FormData){
  const {error}=await a.db.from("supplier_referral_suspensions").insert({agreement_id,reason});
  redirect(page+"?message="+(error?"failed":"suspended"));
 }
+
+export async function convertSupplierDraft(f:FormData){
+ const a=await visualAccess();if(!a.ok)redirect("/admin/login");
+ if(process.env.DEALWOVO_SUPPLIER_DRAFT_CONVERSION_ENABLED!=="true")redirect(page+"?message=conversion-held");
+ const p_offer=read(f,"offer_id"),p_category=read(f,"category_id"),p_merchant=read(f,"merchant_id"),p_slug=read(f,"slug");
+ if(![p_offer,p_category,p_merchant].every(uuid)||p_slug.length>150||!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p_slug)||f.get("confirmed")!=="yes")return fail();
+ const {data,error}=await a.db.rpc("convert_supplier_catalog_draft",{p_offer,p_category,p_merchant,p_slug,p_confirm:true});
+ redirect(page+"?message="+(!error&&typeof data==="string"&&uuid(data)?"converted":"conversion-failed"));
+}
