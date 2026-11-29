@@ -5,12 +5,14 @@ on:
     paths:
       - 'docs/commerce/sql/retail_*.sql'
       - 'tests/retail-order-*.sql'
+      - 'tests/supplier-referral-acceptance.sql'
       - 'tests/supplier-observation-fixture.sql'
       - '.github/workflows/retail-order-acceptance.yml'
   pull_request:
     paths:
       - 'docs/commerce/sql/retail_*.sql'
       - 'tests/retail-order-*.sql'
+      - 'tests/supplier-referral-acceptance.sql'
       - 'tests/supplier-observation-fixture.sql'
       - '.github/workflows/retail-order-acceptance.yml'
   workflow_dispatch:
@@ -43,7 +45,7 @@ jobs:
           DB_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          for file in tests/supplier-observation-fixture.sql docs/commerce/sql/retail_supplier_intake.sql docs/commerce/sql/retail_supplier_products.sql docs/commerce/sql/retail_order_ledger.sql tests/retail-order-acceptance.sql; do
+          for file in tests/supplier-observation-fixture.sql docs/commerce/sql/retail_supplier_intake.sql docs/commerce/sql/retail_supplier_products.sql docs/commerce/sql/retail_order_ledger.sql tests/retail-order-acceptance.sql docs/commerce/sql/retail_supplier_referrals.sql tests/supplier-referral-acceptance.sql; do
             docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d dealwovo_order_test < "$file"
           done
 
