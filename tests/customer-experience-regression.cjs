@@ -109,5 +109,14 @@ assert.ok(header.includes('aria-expanded={open}'));
 assert.ok(header.includes('inert={!open}'));
 assert.ok(header.includes('event.key==="Escape"'));
 assert.ok(layout.includes('href="#main-content"'));
+const featured=fs.readFileSync("app/shop/FeaturedFinds.tsx","utf8");
+assert.ok(shop.includes("<FeaturedFinds offers={featured.offers} available={featured.available} initialNow={initialNow}/>"));
+assert.ok(!shop.includes("photo-1608248543803-ba4f8c70ae0b"));
+assert.ok(featured.includes("available?discoveryOffers(offers,now,5):[]"));
+assert.ok(featured.includes("Not a sales or popularity ranking"));
+assert.ok(featured.includes('href={"/product/"+o.product.slug}'));
+assert.ok(featured.includes("Product catalog temporarily unavailable."));
+assert.ok(featured.includes("window.clearInterval(id)"));
+console.log("PASS featured showcase: existing verified catalog, five-product cap, honest label and empty state");
 console.log("PASS customer experience: opt-in history, expiry, bounds, safe slugs, preference validation, guidance, price evidence, English declaration and route anchors");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
