@@ -1,9 +1,9 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-campaign-plan-"));
 try{
- cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts"],{stdio:"inherit"});
- const {planMarketingCampaign:p}=require(path.join(dir,"campaign-orchestrator.js"));
- const {editorialTopics}=require(path.join(dir,"editorial-discovery.js"));
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts"],{stdio:"inherit"});
+ const {planMarketingCampaign:p}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
+ const {editorialTopics}=require(path.join(dir,"marketing","editorial-discovery.js"));
  const base={day:"2026-11-28",mode:"internal",eligibleOffers:0,authorizedSources:0,recentTopics:[]};
  const first=p(base);
  assert.equal(first.state,"private_drafts");assert.equal(first.productStatus,"partner_or_catalog_required");assert.equal(first.drafts.length,3);assert.equal(first.modelCalls,0);assert.equal(first.publicationAllowed,false);assert.equal(first.reviewRequired,true);
