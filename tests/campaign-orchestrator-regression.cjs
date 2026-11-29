@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-campaign-plan-"));
 try{
- cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts"],{stdio:"inherit"});
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts","src/lib/marketing/social-handoff.ts"],{stdio:"inherit"});
  const {planMarketingCampaign:p}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
  const {editorialTopics}=require(path.join(dir,"marketing","editorial-discovery.js"));
  const base={day:"2026-11-28",mode:"internal",eligibleOffers:0,authorizedSources:0,recentTopics:[]};
@@ -41,6 +41,16 @@ try{
  const {validCreative}=require(path.join(dir,"marketing","visual-template.js"));
  for(const topic of editorialTopics){const c=campaignCreative(topic.key,"internal");assert.equal(c.destination,topic.href);assert.equal(c.graphics.length,4);assert.equal(c.storyboard.length,3);assert.equal(c.storyboard[0].start,0);assert.equal(c.storyboard[2].end,27);assert.equal(c.publicationAllowed,false);assert.equal(c.modelCalls,0);for(const g of c.graphics){const u=new URL(g.studioHref,"https://dealwovo.com");assert.equal(u.pathname,"/admin/marketing/visual");assert.deepEqual(validCreative(u.searchParams.get("theme"),u.searchParams.get("format"),u.searchParams.get("palette")),g.legacyTemplate);}assert.equal(campaignCreative(topic.key,"observe"),null);assert.equal(campaignCreative(topic.key,"paused"),null);}
  assert.equal(campaignCreative("constructor","internal"),null);
+ const {compatibleSocialFormat,suggestedSocialDates,socialHandoff}=require(path.join(dir,"marketing","social-handoff.js"));
+ const expected={facebook:["square","landscape"],instagram:["square","portrait"],pinterest:["portrait"]};
+ for(const channel of [...Object.keys(expected),"tiktok","unknown"])for(const format of ["square","portrait","landscape","story","unknown"])assert.equal(compatibleSocialFormat(channel,format),Boolean(expected[channel]?.includes(format)));
+ assert.deepEqual(suggestedSocialDates("2026-11-28").map(x=>[x.channel,x.date]),[["facebook","2026-11-29"],["instagram","2026-11-30"],["pinterest","2026-12-01"]]);
+ assert.equal(suggestedSocialDates("2026-12-31")[0].date,"2027-01-01");
+ for(const day of ["2026-02-30","invalid","2026-1-1"])assert.deepEqual(suggestedSocialDates(day),[]);
+ const handoff={status:"prepared",readiness:"internally_prepared",copy_status:"reviewed",visual_status:"reviewed",channel:"pinterest",format:"portrait",planned_on:"2026-12-01",campaign_name:"Fixture",hook:"Fixture hook",body:"Fixture body",cta:"Fixture CTA"};
+ assert.match(socialHandoff(handoff,base.day),/NOT AUTHORIZED FOR PUBLICATION/);
+ for(const patch of [{format:"square"},{status:"planned"},{copy_status:"archived"},{visual_status:"archived"},{planned_on:"2026-11-27"}])assert.equal(socialHandoff({...handoff,...patch},base.day),null);
+ console.log("PASS social planning dates, compatibility and review safeguards");
  console.log("PASS campaign creative presets, storyboard and private-mode safeguards");
  console.log("PASS competitive hypothesis routing and evidence safeguards");
  console.log("PASS demand-driven selection, exclusion, stale evidence and safe fallback");
