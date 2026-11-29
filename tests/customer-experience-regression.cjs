@@ -80,7 +80,7 @@ const home=fs.readFileSync("app/page.tsx","utf8"),header=fs.readFileSync("src/co
 assert.ok(deals.includes("<DailyFeatureServer/>")); // Daily feature remains on the dedicated deals page.
 assert.ok(!home.includes("<DailyFeatureServer/>"));
 assert.equal((home.match(/<form action="\/shop#verified-offers"/g)||[]).length,1);
-assert.ok(!home.includes("<ShopSpotlight/>")&&!home.includes("<ShoppingShortcuts")&&!home.includes("<DiscoveryEdit"));
+assert.ok(home.includes("<ShopSpotlight/>")&&!home.includes("<ShoppingShortcuts"));assert.ok(home.includes("<details className=\"dw21-inspiration\">"));
 assert.ok(home.indexOf("commerce-department-title")<home.indexOf("<ShopCatalog"));
 assert.ok(header.includes('label:"Today’s Deals"'));
 assert.ok(deals.includes("Current reviewed products; not necessarily discounted."));
