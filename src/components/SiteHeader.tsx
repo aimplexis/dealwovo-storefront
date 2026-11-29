@@ -7,7 +7,6 @@ const links=[
  {href:"/deals",label:"Today’s Deals"},
  {href:"/shop",label:"Shop All"},
  {href:"/essentials",label:"Everyday"},
- {href:"/lifestyle",label:"Lifestyle"},
  {href:"/trending",label:"Tech & trends"},
  {href:"/gifts",label:"Gifts & occasions"},
  {href:"/assistant",label:"Shopping Assistant"}
