@@ -5,7 +5,7 @@ import type {TestPaymentStore,StoredTestOrder} from "./stripe-test-flow";
 import type {StripeTestConfig} from "./stripe-checkout";
 
 export function stripeTestConfig():StripeTestConfig{
- return {enabled:process.env.VERCEL_ENV==="preview"&&process.env.DEALWOVO_STRIPE_TEST_ENABLED==="true",secret:process.env.STRIPE_TEST_SECRET_KEY??"",webhookSecret:process.env.STRIPE_TEST_WEBHOOK_SECRET??"",origin:process.env.DEALWOVO_STRIPE_TEST_ORIGIN??""};
+ return {enabled:false,secret:process.env.STRIPE_TEST_SECRET_KEY??"",webhookSecret:process.env.STRIPE_TEST_WEBHOOK_SECRET??"",origin:process.env.DEALWOVO_STRIPE_TEST_ORIGIN??""};
 }
 // A dedicated restricted PostgREST JWT is required. Never fall back to service_role or a browser key.
 export function stripeTestStore():TestPaymentStore|null{
