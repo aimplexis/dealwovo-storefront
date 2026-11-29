@@ -1,6 +1,7 @@
 import {editorialTopics,prepareEditorialDraft} from "./editorial-discovery";
 import {rankConsumerDemand,type ResearchOpportunity,type DemandObservation} from "./consumer-demand";
-export type CampaignPlanInput={day:string;mode:string;eligibleOffers:number|null;authorizedSources:number|null;recentTopics:readonly string[];opportunities?:readonly ResearchOpportunity[]|null;demandEvidence?:readonly DemandObservation[]|null};
+import {competitiveOpportunities,type CompetitiveObservation} from "./competitive-intelligence";
+export type CampaignPlanInput={day:string;mode:string;eligibleOffers:number|null;authorizedSources:number|null;recentTopics:readonly string[];opportunities?:readonly ResearchOpportunity[]|null;demandEvidence?:readonly DemandObservation[]|null;competitiveEvidence?:readonly CompetitiveObservation[]|null};
 const channels=["social","website","newsletter"] as const;
 export function planMarketingCampaign(input:CampaignPlanInput){
  const {day,mode,eligibleOffers,authorizedSources,recentTopics}=input;
@@ -12,9 +13,10 @@ export function planMarketingCampaign(input:CampaignPlanInput){
  if(!evergreen.length)return {day,productStatus,topic:null,drafts:[],state:"rotation_exhausted" as const,modelCalls:0,publicationAllowed:false as const};
  const ranked=rankConsumerDemand(input.opportunities??null,input.demandEvidence??null,day);
  const selected=ranked?.find(r=>evergreen.some(t=>t.key===r.topic));
+ const competitive=competitiveOpportunities(input.competitiveEvidence??null,day)?.find(r=>evergreen.some(t=>t.key===r.topic)&&(!selected||r.topic===selected.topic));
  const rotation=((Math.floor(date/86400000)%evergreen.length)+evergreen.length)%evergreen.length;
- const topic=evergreen.find(t=>t.key===selected?.topic)??evergreen[rotation];
- const selection=selected?"reviewed_demand":ranked===null?"research_unavailable":"evergreen_fallback";
+ const topic=evergreen.find(t=>t.key===(selected?.topic??competitive?.topic))??evergreen[rotation];
+ const selection=selected?"reviewed_demand":competitive?"reviewed_competitive_hypothesis":ranked===null?"research_unavailable":"evergreen_fallback";
  const drafts=mode==="internal"?channels.map(channel=>prepareEditorialDraft(topic.key,channel)).filter(d=>d!==null):[];
- return {day,productStatus,topic:topic.key,selection,demandBasis:selected??null,objective:"Qualified visits to original shopping guidance",destination:topic.href,taskKey:"editorial:"+day+":"+topic.key,drafts,state:mode==="internal"?"private_drafts" as const:"plan_only" as const,modelCalls:0,publicationAllowed:false as const,reviewRequired:true as const,measurement:"Measure qualified visits and seller referrals only after approved distribution and attribution."};
+ return {day,productStatus,topic:topic.key,selection,demandBasis:selected??null,competitiveBasis:competitive??null,objective:"Qualified visits to original shopping guidance",destination:topic.href,taskKey:"editorial:"+day+":"+topic.key,drafts,state:mode==="internal"?"private_drafts" as const:"plan_only" as const,modelCalls:0,publicationAllowed:false as const,reviewRequired:true as const,measurement:"Measure qualified visits and seller referrals only after approved distribution and attribution."};
 }
