@@ -317,3 +317,9 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
  .dw-home-classic .dw-wow-scene-card,.dw-home-classic .dw-wow-scene-photo,.dw-home-classic .dw-wow-scene-card::after,.dw-home-classic .dw-commerce-department,.dw-home-classic .dw21-budget-grid a,.dw-wow-shop .dw-revenue-catalog .dw-wow-product-card,.dw-wow-shop .dw-revenue-catalog .dw-wow-product-picture>img{animation:none!important;transition:none!important;translate:none!important;scale:1!important}
  .dw-home-classic .dw-wow-scene-card::after{display:none}
 }
+
+
+/* Founder-selected wordmark: white deal, lavender wovo, rose period. */
+.dw2-header .dw2-logo,.dw2-footer .dw2-footer-logo{font-weight:650;letter-spacing:-.035em;color:#f7f7fa}
+.dw2-header .dw2-logo span,.dw2-footer .dw2-footer-logo span{color:#c5b4e8}
+.dw2-header .dw2-logo b,.dw2-footer .dw2-footer-logo b{color:#d93b82;font-weight:inherit}
