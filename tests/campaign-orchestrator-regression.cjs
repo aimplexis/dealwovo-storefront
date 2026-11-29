@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-campaign-plan-"));
 try{
- cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts"],{stdio:"inherit"});
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts"],{stdio:"inherit"});
  const {planMarketingCampaign:p}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
  const {editorialTopics}=require(path.join(dir,"marketing","editorial-discovery.js"));
  const base={day:"2026-11-28",mode:"internal",eligibleOffers:0,authorizedSources:0,recentTopics:[]};
@@ -37,6 +37,11 @@ try{
  assert.equal(p({...demand,competitiveEvidence:[comp]}).topic,"discover");
  for(const patch of [{reviewed:false},{observedOn:"2026-10-01"},{competitorUrl:"https://dealwovo.com/gifts"},{gapRating:null},{geography:"Canada"}])assert.equal(p({...base,competitiveEvidence:[{...comp,...patch}]}).competitiveBasis,null);
  assert.equal(p({...base,recentTopics:["moments"],competitiveEvidence:[comp]}).competitiveBasis,null);
+ const {campaignCreative}=require(path.join(dir,"marketing","campaign-creative.js"));
+ const {validCreative}=require(path.join(dir,"marketing","visual-template.js"));
+ for(const topic of editorialTopics){const c=campaignCreative(topic.key,"internal");assert.equal(c.destination,topic.href);assert.equal(c.graphics.length,4);assert.equal(c.storyboard.length,3);assert.equal(c.storyboard[0].start,0);assert.equal(c.storyboard[2].end,27);assert.equal(c.publicationAllowed,false);assert.equal(c.modelCalls,0);for(const g of c.graphics){const u=new URL(g.studioHref,"https://dealwovo.com");assert.equal(u.pathname,"/admin/marketing/visual");assert.deepEqual(validCreative(u.searchParams.get("theme"),u.searchParams.get("format"),u.searchParams.get("palette")),g.legacyTemplate);}assert.equal(campaignCreative(topic.key,"observe"),null);assert.equal(campaignCreative(topic.key,"paused"),null);}
+ assert.equal(campaignCreative("constructor","internal"),null);
+ console.log("PASS campaign creative presets, storyboard and private-mode safeguards");
  console.log("PASS competitive hypothesis routing and evidence safeguards");
  console.log("PASS demand-driven selection, exclusion, stale evidence and safe fallback");
  console.log("PASS campaign planning: modes, dates, evidence, topic exclusion, private drafts and publication hold");
