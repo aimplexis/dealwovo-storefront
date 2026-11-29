@@ -1,7 +1,6 @@
 import {pageMetadata} from "../src/lib/marketing/seo-readiness";
 import Link from "next/link";
 import ShopSpotlight from "./shop/ShopSpotlight";
-import DiscoveryEdit from "../src/components/DiscoveryEdit";
 import ShopCatalog from "./shop/ShopCatalog";
 import PersonalDiscovery from "../src/components/PersonalDiscovery";
 import RecentDiscovery from "../src/components/RecentDiscovery";
@@ -33,8 +32,7 @@ export default async function Home(){
    <div className="wrap dw-home-more"><Link className="dw21-primary" href="/shop#catalog-search">Search the full catalog ↗</Link></div>
   </div>
   <section className="wrap dw21-section" aria-labelledby="dw21-budget"><h2 id="dw21-budget">Shop by budget.</h2><div className="dw21-budget-grid">{budgets.map(([v,n])=><Link key={v} href={"/shop?budget="+v+"#verified-offers"}><strong>{n}</strong><span aria-hidden="true">↗</span></Link>)}</div><p className="dw21-note">Recorded product prices before shipping and tax.</p></section>
-  <section className="wrap dw21-section" id="discover" aria-label="More shopping inspiration"><details className="dw21-inspiration"><summary>Explore daily lifestyle inspiration</summary><DiscoveryEdit now={initialNow}/></details></section>
-  <section className="wrap dw21-section dw21-help" aria-labelledby="dw21-help"><div><h2 id="dw21-help">Shopping resources</h2><p>Practical guidance before you buy.</p></div><nav aria-label="Shopping resources"><Link href="/guides">Buying guides</Link><Link href="/guides/holiday-shopping-budget-guide">Seasonal budget guide</Link><Link href="/solutions">Everyday solutions</Link><Link href="/lifestyle">Lifestyle ideas</Link><Link href="/trust">Shopping standards</Link></nav></section>
+  <section className="wrap dw21-section dw21-help" id="discover" aria-labelledby="dw21-help"><div><h2 id="dw21-help">Shopping resources</h2><p>Practical guidance before you buy.</p></div><nav aria-label="Shopping resources"><Link href="/guides">Buying guides</Link><Link href="/guides/holiday-shopping-budget-guide">Seasonal budget guide</Link><Link href="/solutions">Everyday solutions</Link><Link href="/trust">Shopping standards</Link></nav></section>
   <section className="wrap dw21-section dw21-tools" aria-label="Optional shopping tools"><details><summary>Personalize your discovery</summary><PersonalDiscovery/></details><details><summary>Recently viewed products and privacy controls</summary><RecentDiscovery/></details><Link href="/newsletter">Weekly inspiration ↗</Link></section>
  </main>;
 }
