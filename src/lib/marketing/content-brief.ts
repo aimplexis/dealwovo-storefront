@@ -1,5 +1,5 @@
 // Pure workflow shared by the server action and offline regression tests.
-export const channels=["instagram","facebook","pinterest","blog"] as const;
+export const channels=["instagram","facebook","pinterest","blog","tiktok","youtube","newsletter"] as const;
 export const themes=["holiday deals","gift discovery","everyday essentials","shopping research"] as const;
 export type Channel=typeof channels[number];
 export type Theme=typeof themes[number];
@@ -11,8 +11,9 @@ export function selectOccasion(calendar:unknown):string{
  events.sort((a,b)=>a.days_until-b.days_until||a.event_name.localeCompare(b.event_name));
  return events[0]?.event_name??"Evergreen editorial";
 }
+const formats:Record<Channel,string>={instagram:"Caption, short visual concept and CTA.",facebook:"Conversational post, useful tip and CTA.",pinterest:"Pin title, description and original visual brief.",blog:"Article title, useful outline and CTA.",tiktok:"15–30 second script with hook, scene directions, voiceover and CTA; no implied hands-on demonstration.",youtube:"Shorts script with hook, scene directions, voiceover and CTA; no implied hands-on demonstration.",newsletter:"Subject, preview text, useful editorial body and CTA; no sending."};
 export function buildBrief(b:Brief){
- return "Create one private Dealwovo editorial draft in English for "+b.channel+". Theme: "+b.theme+". Calendar context: "+b.occasion+". Use a warm, concise shopping-discovery tone. Include hook, short body, and CTA to dealwovo.com. No specific products, prices, discounts, stock, shipping, rankings, testimonials, urgency, or revenue claims. Do not imply independent research or publish anything. Output plain text only. Human review required.";
+ return "Create one private Dealwovo editorial draft in English for "+b.channel+". Theme: "+b.theme+". Calendar context: "+b.occasion+". Use a warm, concise shopping-discovery tone. Include hook, short body, and CTA to dealwovo.com. No specific products, prices, discounts, stock, shipping, rankings, testimonials, urgency, or revenue claims. Do not imply independent research or publish anything. Output plain text only. Human review required. Format: "+formats[b.channel];
 }
 type LabDependencies={calendar:()=>Promise<unknown>;enabled:()=>boolean;reserve:()=>Promise<boolean>;generate:(b:Brief)=>Promise<string>};
 export async function runLabRequest(input:{channel:unknown;theme:unknown;mode:unknown;confirm:unknown},deps:LabDependencies):Promise<LabState>{
