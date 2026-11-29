@@ -77,8 +77,11 @@ for(const i of prefs.interests)assert.ok(lifestyle.includes('id:"'+i.href.split(
 for(const g of guide.conciergeGoals)assert.ok(solutions.includes('id:"'+g.href.split("#")[1]+'"'));
 for(const route of ["lifestyle","solutions","trust","assistant","gifts","wishlist","guides","privacy"])assert.ok(fs.existsSync("app/"+route+"/page.tsx"));
 const home=fs.readFileSync("app/page.tsx","utf8"),header=fs.readFileSync("src/components/SiteHeader.tsx","utf8"),deals=fs.readFileSync("app/deals/page.tsx","utf8");
-assert.ok(home.includes("<DailyFeatureServer/>"));
-assert.ok(!home.includes("&&<><DailyFeatureServer/>"));
+assert.ok(deals.includes("<DailyFeatureServer/>")); // Daily feature remains on the dedicated deals page.
+assert.ok(!home.includes("<DailyFeatureServer/>"));
+assert.equal((home.match(/<form action="\/shop#verified-offers"/g)||[]).length,1);
+assert.ok(!home.includes("<ShopSpotlight/>")&&!home.includes("<ShoppingShortcuts")&&!home.includes("<DiscoveryEdit"));
+assert.ok(home.indexOf("commerce-department-title")<home.indexOf("<ShopCatalog"));
 assert.ok(header.includes('label:"Today’s Deals"'));
 assert.ok(deals.includes("Current reviewed products; not necessarily discounted."));
 assert.ok(deals.includes("<SeasonalShopping/>"));
@@ -98,7 +101,7 @@ const motion=fs.readFileSync("app/ExperienceMotion.tsx","utf8"),publicCatalog=fs
 assert.ok(home.includes("getPublicOfferResult(24)"));assert.ok(home.includes("Search the full catalog"));
 assert.ok(publicCatalog.includes("getAssistantOffers=cache("));assert.ok(motion.includes('matchMedia("(max-width: 720px)")'));assert.ok(!motion.includes('".dw-wow-product-card"'));
 assert.ok(purchase.includes("window.setTimeout(tick"));assert.ok(!purchase.includes("setInterval("));
-assert.ok(deals.includes("getPublicOfferResult(100)"));assert.ok(deals.includes("configured={catalogAvailable}"));assert.ok(home.indexOf("<ShoppingShortcuts hasOffers={false}")<home.indexOf("<ShopCatalog"));assert.ok(home.includes("available={available}"));const catalog=fs.readFileSync("app/shop/ShopCatalog.tsx","utf8");assert.ok(catalog.includes("No current offers match this search."));assert.ok(catalog.includes("Shopping catalog temporarily unavailable."));assert.ok(shop.includes("searchActive={Boolean("));assert.ok(publicCatalog.includes("return {available:false,offers:[]}"));assert.ok(home.includes("priceHistoryAvailable={priceHistoryAvailable}"));assert.ok(shop.includes("priceHistoryAvailable={priceHistoryAvailable}"));assert.ok(deals.includes("priceHistoryAvailable={available}"));assert.ok(catalog.includes("disabled={!configured||!priceHistoryAvailable}"));assert.ok(catalog.includes("Price history temporarily unavailable."));assert.ok(catalog.includes("priceHistoryAvailable?current:[]"));assert.ok(shop.includes('href="/shop#catalog-search">Reset search'));
+assert.ok(deals.includes("getPublicOfferResult(100)"));assert.ok(deals.includes("configured={catalogAvailable}"));assert.ok(home.includes("configured={available}"));assert.ok(home.includes("<details><summary>Personalize your discovery</summary><PersonalDiscovery/></details>"));assert.ok(home.includes("<details><summary>Recently viewed products and privacy controls</summary><RecentDiscovery/></details>"));const catalog=fs.readFileSync("app/shop/ShopCatalog.tsx","utf8");assert.ok(catalog.includes("No current offers match this search."));assert.ok(catalog.includes("Shopping catalog temporarily unavailable."));assert.ok(shop.includes("searchActive={Boolean("));assert.ok(publicCatalog.includes("return {available:false,offers:[]}"));assert.ok(home.includes("priceHistoryAvailable={priceHistoryAvailable}"));assert.ok(shop.includes("priceHistoryAvailable={priceHistoryAvailable}"));assert.ok(deals.includes("priceHistoryAvailable={available}"));assert.ok(catalog.includes("disabled={!configured||!priceHistoryAvailable}"));assert.ok(catalog.includes("Price history temporarily unavailable."));assert.ok(catalog.includes("priceHistoryAvailable?current:[]"));assert.ok(shop.includes('href="/shop#catalog-search">Reset search'));
 const experienceCss=fs.readFileSync("app/experience.css","utf8");
 assert.match(experienceCss,/\.dw-scroll-enter:focus-within\s*\{[^}]*opacity:1;[^}]*translate:0 0;[^}]*transition:none!important/);
 assert.ok(header.includes('aria-controls="dw2-mobile-nav"'));
