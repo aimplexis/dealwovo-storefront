@@ -165,3 +165,45 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
 @media(max-width:960px){.dw2-header .dw2-header-inner{min-height:62px;gap:10px}.dw2-header .dw2-header-saved{display:none}.dw2-header .dw2-mobile-nav{padding:10px 16px 22px}.dw2-header .dw-mobile-shopping{padding:4px 12px 6px}}
 @media(max-width:360px){.dw2-header .dw-mobile-shopping{padding-inline:6px}.dw2-header .dw2-logo{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.dw2-header .dw2-desktop-nav a,.dw2-header .dw2-header-cta,.dw2-header .dw2-mobile-nav{transition:none!important}}
+
+
+/* Premium Hybrid 2.0 — department and editorial collection presentation. */
+.dw2-home .dw-commerce-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.dw2-home .dw-commerce-department{min-height:148px;justify-content:space-between;padding:17px;border-radius:16px;background:#fff;border-color:var(--retail-border);color:var(--retail-night)}
+.dw2-home .dw-commerce-department .dw-commerce-symbol{width:54px;height:54px;border-radius:50%;background:var(--retail-white);border:1px solid var(--retail-border);color:var(--retail-night);font-size:28px}
+.dw2-home .dw-commerce-department strong{font-size:15px;line-height:1.4;max-width:100%;letter-spacing:-.015em}
+.dw2-home .dw-commerce-department .dw-commerce-arrow{color:#6342a9;top:15px;right:15px}
+.dw2-home .dw-commerce-department:hover .dw-commerce-symbol{background:var(--retail-plum);color:var(--retail-white);border-color:var(--retail-plum)}
+.dw2-home .dw2-home-collections{padding-block:64px}
+.dw2-home .dw2-collection-grid{grid-auto-rows:clamp(260px,27vw,380px);gap:16px}
+.dw2-home .dw2-collection-card{border-radius:20px;border-color:#ffffff26;color:white}
+.dw2-home .dw2-collection-overlay,.dw2-shop .dw2-shop-edit-mask{background:linear-gradient(0deg,#151625f5 0%,#1516259c 32%,transparent 82%)}
+.dw2-home .dw2-collection-info{left:24px;right:24px;bottom:24px;gap:8px}
+.dw2-home .dw2-collection-info small{color:#f7f7fa}
+.dw2-home .dw2-collection-info strong{font-size:clamp(26px,3vw,44px);line-height:1.07;color:white}
+.dw2-home .dw2-collection-info>span{color:#f7f7fa;line-height:1.5}
+.dw2-home .dw2-collection-arrow,.dw2-shop .dw2-shop-edit-name b{background:var(--retail-white);color:var(--retail-night)}
+.dw2-home .dw2-collection-no,.dw2-shop .dw2-shop-edit-label,.dw2-editorial .dw2-editorial-card-top{background:#151625d9;color:white;border-radius:6px;padding:7px 9px;line-height:1.3}
+.dw2-home .dw2-imagery-note,.dw2-shop .dw2-shop-illustration,.dw2-editorial .dw2-editorial-note{color:#d1d1dc;line-height:1.6}
+.dw2-shop .dw2-shop-edits,.dw2-editorial .dw2-editorial-explore{padding-block:56px;background:var(--retail-night);color:var(--retail-white)}
+.dw2-shop .dw2-shop-edits-head h2,.dw2-editorial .dw2-editorial-explore h2{font-size:clamp(32px,4vw,56px);line-height:1.06;letter-spacing:-.045em}
+.dw2-shop .dw2-shop-edits-head h2 em,.dw2-editorial .dw2-editorial-explore h2 em{color:#f7f7fa}
+.dw2-shop .dw2-shop-edits-head p,.dw2-editorial .dw2-editorial-explore-header p{color:#d1d1dc}
+.dw2-shop .dw2-shop-edit,.dw2-editorial .dw2-editorial-card{aspect-ratio:1.12;border-radius:20px;border-color:#ffffff26;color:white;box-shadow:0 8px 20px #0002}
+.dw2-editorial .dw2-editorial-card:before{background:linear-gradient(0deg,#151625f5 0%,#1516259c 34%,transparent 82%)}
+.dw2-shop .dw2-shop-edit img,.dw2-editorial .dw2-editorial-card img{filter:none;transition:transform .35s ease}
+.dw2-shop .dw2-shop-edit:hover img,.dw2-editorial .dw2-editorial-card:hover img,.dw2-home .dw2-collection-card:hover .dw2-collection-image{transform:scale(1.035)}
+.dw2-editorial .dw2-editorial-card-bottom strong{font-size:clamp(24px,2.4vw,34px);line-height:1.1;color:white}
+.dw2-editorial .dw2-editorial-card-bottom small{color:#f7f7fa}
+.dw2-editorial .dw2-editorial-card-bottom b{color:#f7f7fa}
+.dw2-editorial .dw2-editorial-hero{min-height:0;gap:clamp(24px,4vw,56px);padding-block:42px 56px}
+.dw2-editorial .dw2-editorial-hero h1{font-size:clamp(40px,5vw,74px);line-height:1.03;letter-spacing:-.05em}
+.dw2-editorial .dw2-editorial-hero p{color:var(--retail-muted)}
+.dw2-editorial .dw2-editorial-image{aspect-ratio:4/3;border-radius:22px;background:white;box-shadow:0 10px 30px #15162514}
+.dw2-editorial .dw2-editorial-image:after{border:0}
+.dw2-editorial .dw2-editorial-image-stamp{left:14px;bottom:14px;transform:none;padding:12px 16px;border-radius:9px;background:var(--retail-night);color:var(--retail-white);font-size:12px;box-shadow:none}
+.dw2-home .dw2-collection-card:focus-visible,.dw2-shop .dw2-shop-edit:focus-visible,.dw2-editorial .dw2-editorial-card:focus-visible{outline:3px solid white!important;outline-offset:-5px}
+@media(max-width:1000px){.dw2-home .dw-commerce-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.dw2-home .dw2-home-collections,.dw2-shop .dw2-shop-edits,.dw2-editorial .dw2-editorial-explore{padding-block:36px}.dw2-home .dw2-collection-grid{grid-auto-rows:280px}.dw2-home .dw2-collection-info{left:18px;right:18px;bottom:18px}.dw2-editorial .dw2-editorial-hero{padding-block:30px 40px}.dw2-editorial .dw2-editorial-card{aspect-ratio:1.05}}
+@media(max-width:640px){.dw2-home .dw-commerce-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dw2-home .dw-commerce-department{min-height:122px;padding:13px}.dw2-home .dw-commerce-department .dw-commerce-symbol{width:42px;height:42px;font-size:22px}.dw2-home .dw-commerce-department strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.dw2-home .dw2-collection-card:hover .dw2-collection-image,.dw2-shop .dw2-shop-edit:hover img,.dw2-editorial .dw2-editorial-card:hover img{transform:none!important}}
