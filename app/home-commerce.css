@@ -90,3 +90,50 @@
 .dw2-home .dw2-feature-picture{border-color:white;box-shadow:28px 30px 0 #d7d3d0,0 25px 50px #15162520}
 .dw2-home .dw2-feature-sticker{background:#eeeaf2;color:#29223b;box-shadow:0 8px 22px #15162520}
 .dw2-home .dw-wow-hero :focus-visible,.dw2-home .dw-home-season :focus-visible{outline:3px solid #f7f7fa!important;outline-offset:4px}
+
+
+/* Premium Hybrid 2.0: homepage-only editorial polish. Existing links and controls remain intact. */
+.dw2-home .dw-wow-hero{min-height:0;padding-top:34px;background:var(--retail-night)}
+.dw2-home .dw-wow-hero-main{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:44px;align-items:center;min-height:0;padding-bottom:24px}
+.dw2-home .dw-wow-copy{padding:24px 0}
+.dw2-home .dw-wow-copy h1{font-size:clamp(40px,5.1vw,76px);line-height:1.01;letter-spacing:-.055em;margin:18px 0}
+.dw2-home .dw-wow-overline{color:#d1d1dc;letter-spacing:.13em}
+.dw2-home .dw-wow-lead{font-size:15px;line-height:1.65;max-width:490px}
+.dw2-home .dw-wow-social-proof{margin-top:24px}
+.dw2-home .dw-wow-orb,.dw2-home .dw-wow-dots,.dw2-home .dw-wow-ring,.dw2-home .dw-wow-scene-flare,.dw2-home .dw-wow-floating-stamp,.dw2-home .dw-wow-floating-note,.dw2-home .dw-wow-twink{display:none}
+.dw2-home .dw-wow-scene{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0;height:clamp(360px,37vw,505px);width:100%;max-width:none;transform:none!important;margin:0}
+.dw2-home .dw-wow-scene-card{position:relative;inset:auto;width:100%;height:100%;min-width:0;min-height:0;opacity:1;transform:none!important;rotate:none;translate:none;overflow:hidden;border:1px solid #ffffff24;border-radius:20px;box-shadow:0 12px 28px #0003;transition:box-shadow .25s,border-color .25s}
+.dw2-home .dw-wow-scene-card-front{grid-column:1;grid-row:1/span 2}
+.dw2-home .dw-wow-scene-card-right{grid-column:2;grid-row:1}
+.dw2-home .dw-wow-scene-card-left{grid-column:2;grid-row:2}
+.dw2-home .dw-wow-scene-card:hover{box-shadow:0 16px 34px #0005;border-color:#ffffff85}
+.dw2-home .dw-wow-scene-photo{transition:scale .35s ease}
+.dw2-home .dw-wow-scene-card:hover .dw-wow-scene-photo{scale:1.035}
+.dw2-home .dw-wow-photo-gradient{background:linear-gradient(0deg,#151625f2 0%,#15162565 42%,transparent 75%)}
+.dw2-home .dw-wow-scene-card-meta{left:16px;right:14px;bottom:16px;gap:5px}
+.dw2-home .dw-wow-scene-card-meta small{color:#f7f7fa}
+.dw2-home .dw-wow-scene-card-meta strong{font-size:clamp(16px,1.6vw,25px);color:white}
+.dw2-home .dw-wow-scene-card-front .dw-wow-scene-card-meta strong{font-size:clamp(24px,2.8vw,40px)}
+.dw2-home .dw-wow-scene-card-meta>span{color:#f7f7fa}
+.dw2-home .dw-wow-scene-arrow{background:var(--retail-white);color:var(--retail-night);width:34px;height:34px;right:12px;top:12px}
+.dw2-home .dw-wow-controls{padding-bottom:20px}
+.dw2-home .dw-wow-ticker{height:37px;font-size:10px;letter-spacing:.13em}
+.dw2-home .dw-commerce-search{padding-block:14px}
+.dw2-home .dw-commerce-search nav a{color:var(--retail-night);padding:8px 0}
+.dw2-home .dw-commerce-departments{padding-block:34px 22px}
+.dw2-home .dw-commerce-department{border-color:var(--retail-border);border-radius:14px;background:linear-gradient(150deg,#fff 65%,#f7f7fa);min-height:120px;box-shadow:0 3px 12px #15162508}
+.dw2-home .dw-commerce-department:hover{border-color:var(--retail-accent);box-shadow:0 12px 24px #15162514}
+.dw2-home .dw-commerce-symbol{background:#eeedf2;color:var(--retail-panel)}
+.dw2-home .dw-commerce-savings>a{border-radius:16px;box-shadow:0 3px 12px #15162508;transition:transform .2s,box-shadow .2s}
+.dw2-home .dw-commerce-savings>a:hover{transform:translateY(-3px);box-shadow:0 10px 24px #15162516}
+.dw2-home .dw2-collection-card{border-radius:20px;box-shadow:0 12px 30px #0003}
+.dw2-home .dw2-collection-image{filter:none!important}
+.dw2-home .dw-wow-product-card{background:white;border-color:var(--retail-border);color:var(--retail-night);box-shadow:0 4px 16px #1516250d}
+.dw2-home .dw-wow-product-content{color:var(--retail-night)}
+.dw2-home .dw-wow-product-content p{color:#555665}
+.dw2-home .dw-wow-product-content>a:not(.dw-wow-product-details-link){background:var(--retail-accent);color:white}
+.dw2-home .dw-wow-product-content>a.dw-wow-product-details-link,.dw2-home .dw-wow-product-tag{color:#6342a9}
+.dw2-home .dw-wow-product-content h3 a:hover{color:#6342a9}
+@media(max-width:900px){.dw2-home .dw-wow-hero-main{grid-template-columns:1fr;gap:12px}.dw2-home .dw-wow-copy{padding:12px 0}.dw2-home .dw-wow-scene{height:clamp(300px,55vw,450px)}}
+@media(max-width:570px){.dw2-home .dw-wow-hero{padding-top:18px}.dw2-home .dw-wow-copy h1{font-size:clamp(36px,9.5vw,52px)}.dw2-home .dw-wow-scene{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:230px 160px;gap:8px}.dw2-home .dw-wow-scene-card-front{grid-column:1/span 2;grid-row:1}.dw2-home .dw-wow-scene-card-right{grid-column:1;grid-row:2}.dw2-home .dw-wow-scene-card-left{grid-column:2;grid-row:2}.dw2-home .dw-wow-scene-card{border-radius:14px}.dw2-home .dw-wow-scene-card-meta{left:10px;right:10px;bottom:10px}.dw2-home .dw-wow-scene-card-meta>span{font-size:11px}.dw2-home .dw-wow-scene-card-meta strong{font-size:16px}.dw2-home .dw-wow-scene-card-front .dw-wow-scene-card-meta strong{font-size:27px}.dw2-home .dw-wow-scene-arrow{width:28px;height:28px;right:9px;top:9px}.dw2-home .dw-commerce-search nav{gap:12px}.dw2-home .dw-commerce-search nav a{min-height:44px;display:inline-flex;align-items:center}}
+@media(prefers-reduced-motion:reduce){.dw2-home .dw-wow-scene-card:hover .dw-wow-scene-photo{scale:1}.dw2-home .dw-commerce-savings>a:hover{transform:none}}
