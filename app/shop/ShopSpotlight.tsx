@@ -87,7 +87,7 @@ export default function ShopSpotlight() {
       <div className="dw-wow-copy">
         <div className="dw-wow-overline"><span className="dw-wow-ping"/> THOUGHTFUL SHOPPING STARTS HERE <span className="dw-wow-rule"/></div>
         <h1>GOOD FINDS.<br/><span className="dw-wow-headline-pop">GREAT FEELINGS<span className="dw-wow-period">.</span></span></h1>
-        <p className="dw-wow-lead">Find what fits your needs and budget. Explore thoughtful gifts, everyday essentials and technology, compare reviewed retailer offers when available, or get guidance before you buy.</p>
+        <p className="dw-wow-lead">Discover great products for everyday life and every occasion. Explore better value, compare prices and shop confidently with Dealwovo.</p>
         <div className="dw-wow-actions">
           <Link className="dw-wow-primary" href="/shop#catalog-search">Shop by product or budget <span aria-hidden="true">↗</span></Link>
           <Link className="dw-wow-secondary" href="/assistant">Help me choose <span aria-hidden="true">→</span></Link>
