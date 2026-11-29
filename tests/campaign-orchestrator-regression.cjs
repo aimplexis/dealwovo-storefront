@@ -31,6 +31,13 @@ try{
  for(const patch of [{observed_on:"2026-10-01"},{observed_on:"2026-11-29"},{geography:"Canada"},{rating:null},{source_url:"http://example.com"}])assert.equal(p({...demand,demandEvidence:[ev[0],{...ev[1],...patch}]}).topic,"easier");
  assert.equal(p({...demand,demandEvidence:[...ev,{...ev[1],id:3,rating:null}]}).topic,"easier");
  assert.equal(p(demand).publicationAllowed,false);assert.equal(p(demand).modelCalls,0);
+ const comp={id:"fixture",topic:"moments",competitorUrl:"https://retailer.com/gifts",query:"gift ideas",observedOn:base.day,geography:"United States",observedFeature:"Fixture observation of retailer gift guidance.",shopperNeed:"Fixture need for practical gift guidance.",proposedImprovement:"Fixture original recipient-based shopping guide.",reviewed:true,gapRating:90};
+ assert.equal(p({...base,competitiveEvidence:[comp]}).topic,"moments");
+ assert.equal(p({...base,competitiveEvidence:[comp]}).selection,"reviewed_competitive_hypothesis");
+ assert.equal(p({...demand,competitiveEvidence:[comp]}).topic,"discover");
+ for(const patch of [{reviewed:false},{observedOn:"2026-10-01"},{competitorUrl:"https://dealwovo.com/gifts"},{gapRating:null},{geography:"Canada"}])assert.equal(p({...base,competitiveEvidence:[{...comp,...patch}]}).competitiveBasis,null);
+ assert.equal(p({...base,recentTopics:["moments"],competitiveEvidence:[comp]}).competitiveBasis,null);
+ console.log("PASS competitive hypothesis routing and evidence safeguards");
  console.log("PASS demand-driven selection, exclusion, stale evidence and safe fallback");
  console.log("PASS campaign planning: modes, dates, evidence, topic exclusion, private drafts and publication hold");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
