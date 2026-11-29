@@ -17,5 +17,20 @@ try{
  assert.equal(p({...base,recentTopics:editorialTopics.map(t=>t.key)}).state,"rotation_exhausted");
  assert.equal(p({...base,recentTopics:Array(101).fill("guides")}),null);
  for(let i=1;i<=28;i++){const r=p({...base,day:"2026-11-"+String(i).padStart(2,"0")});assert.notEqual(r.topic,"seasonal");assert.ok(r.drafts.every(d=>d.status==="draft"&&d.href===r.destination));assert.equal(r.publicationAllowed,false);assert.equal(r.modelCalls,0);}
+ const ops=[{id:"a",title:"Kitchen organization",department:"Kitchen & Dining"},{id:"b",title:"Device accessories",department:"Electronics"}];
+ const observation={id:1,dimension:"demand",observed_on:base.day,rating:80,source_url:"https://example.com/research",note:"Synthetic test evidence with documented limitations.",geography:"United States"};
+ const ev=[{...observation,opportunity_id:"a"},{...observation,id:2,rating:95,opportunity_id:"b"}];
+ const demand={...base,opportunities:ops,demandEvidence:ev};
+ assert.equal(p(demand).topic,"discover");
+ assert.equal(p(demand).selection,"reviewed_demand");
+ assert.equal(p(demand).demandBasis.opportunityId,"b");
+ assert.equal(p({...demand,recentTopics:["discover"]}).topic,"easier");
+ assert.equal(p({...demand,mode:"observe"}).drafts.length,0);
+ assert.equal(p({...demand,demandEvidence:null}).selection,"research_unavailable");
+ assert.equal(p({...demand,demandEvidence:[]}).selection,"evergreen_fallback");
+ for(const patch of [{observed_on:"2026-10-01"},{observed_on:"2026-11-29"},{geography:"Canada"},{rating:null},{source_url:"http://example.com"}])assert.equal(p({...demand,demandEvidence:[ev[0],{...ev[1],...patch}]}).topic,"easier");
+ assert.equal(p({...demand,demandEvidence:[...ev,{...ev[1],id:3,rating:null}]}).topic,"easier");
+ assert.equal(p(demand).publicationAllowed,false);assert.equal(p(demand).modelCalls,0);
+ console.log("PASS demand-driven selection, exclusion, stale evidence and safe fallback");
  console.log("PASS campaign planning: modes, dates, evidence, topic exclusion, private drafts and publication hold");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
