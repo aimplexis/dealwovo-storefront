@@ -352,3 +352,12 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.dw-featured-five-picture img{transition:transform .3s ease}.dw-featured-five-card:hover img{transform:scale(1.035)}.dw-featured-five-card:hover b{text-decoration:underline}}
 @media(max-width:400px){.dw-featured-five-copy{padding:8px}.dw-featured-five-card:first-child .dw-featured-five-copy strong{font-size:14px}.dw-featured-five-card:first-child .dw-featured-five-picture{aspect-ratio:1}}
 @media(prefers-reduced-motion:reduce){.dw-featured-five-picture img{transition:none!important;transform:none!important}}
+
+
+/* Founder-approved Option B: premium lavender announcement strip. */
+.dw2-announcement{box-sizing:border-box;min-height:44px;padding:9px 16px;background:#c5b4e8;color:#151625;font-size:15px;font-weight:650;letter-spacing:.055em;line-height:1.4;gap:12px;text-align:center;flex-wrap:wrap}
+.dw2-announcement strong{color:inherit;font-weight:650;letter-spacing:inherit}
+.dw2-announcement .dw2-announcement-star{color:#151625;font-size:15px;line-height:1}
+.dw2-announcement .dw2-announcement-sep{opacity:.7}
+@media(max-width:720px){.dw2-announcement{min-height:42px;font-size:12px;gap:6px;padding:8px 10px;letter-spacing:.035em}.dw2-announcement .dw2-announcement-star{font-size:12px}}
+@media(max-width:480px){.dw2-announcement{font-size:11px;gap:4px}.dw2-announcement strong{display:block;flex-basis:100%}.dw2-announcement .dw2-announcement-star{display:none}}
