@@ -291,3 +291,29 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
  .dw2-header .dw-mobile-shopping a{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.dw2-home .dw-wow-scene-photo,.dw-wow-shop .dw-wow-product-picture>img{transition:none!important;scale:1!important}}
+
+
+/* Premium Cinematic Hybrid: interaction-only motion; no additional content or media requests. */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+ .dw-home-classic .dw-wow-scene-card{isolation:isolate;transition:box-shadow .3s ease,border-color .3s ease}
+ .dw-home-classic .dw-wow-scene-card .dw-wow-scene-photo{transition:scale .45s cubic-bezier(.2,.75,.25,1)}
+ .dw-home-classic .dw-wow-scene-card:hover .dw-wow-scene-photo{scale:1.045}
+ .dw-home-classic .dw-wow-scene-card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff22 48%,transparent 65%);transform:translateX(-120%);transition:transform .8s ease}
+ .dw-home-classic .dw-wow-scene-card:hover::after{transform:translateX(120%)}
+ .dw-home-classic .dw-wow-scene-card-meta,.dw-home-classic .dw-wow-scene-arrow{z-index:2}
+ .dw-home-classic .dw-commerce-department,.dw-home-classic .dw21-budget-grid a{transition:translate .25s ease,box-shadow .25s ease,border-color .25s ease}
+ .dw-home-classic .dw-commerce-department:hover,.dw-home-classic .dw21-budget-grid a:hover{translate:0 -3px;box-shadow:0 10px 24px #15162514;border-color:var(--retail-accent)}
+ .dw-wow-shop .dw-revenue-catalog .dw-wow-product-picture>img{transition:scale .45s cubic-bezier(.2,.75,.25,1)}
+ .dw-wow-shop .dw-revenue-catalog .dw-wow-product-picture:hover>img{scale:1.04}
+ .dw-home-classic .dw-wow-actions>a>span,.dw2-header .dw2-header-cta>span,.dw-product-page .dw-product-primary-cta>span{display:inline-block;transition:translate .22s ease}
+ .dw-home-classic .dw-wow-actions>a:hover>span,.dw2-header .dw2-header-cta:hover>span,.dw-product-page .dw-product-primary-cta:hover>span{translate:2px -2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes dw-cinematic-selection{from{opacity:.86}to{opacity:1}}
+ .dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-photo{animation:dw-cinematic-selection .6s ease-out}
+ .dw-home-classic .dw21-primary,.dw2-header .dw2-header-cta,.dw-product-page .dw-product-primary-cta{transition:background-color .2s ease,box-shadow .2s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .dw-home-classic .dw-wow-scene-card,.dw-home-classic .dw-wow-scene-photo,.dw-home-classic .dw-wow-scene-card::after,.dw-home-classic .dw-commerce-department,.dw-home-classic .dw21-budget-grid a,.dw-wow-shop .dw-revenue-catalog .dw-wow-product-card,.dw-wow-shop .dw-revenue-catalog .dw-wow-product-picture>img{animation:none!important;transition:none!important;translate:none!important;scale:1!important}
+ .dw-home-classic .dw-wow-scene-card::after{display:none}
+}
