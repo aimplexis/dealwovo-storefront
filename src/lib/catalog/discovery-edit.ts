@@ -1,5 +1,6 @@
 import type {AssistantOffer} from "./shopping-assistant";
 import {currentOffer} from "./merchandising";
+import {reviewedPriceDrop,type PriceChange} from "./price-watch";
 // Evergreen editorial inspiration. Rotation does not imply newly published inventory.
 export const weeklyEdits=[
  {title:"Comfort, home and family",description:"Make room for comfort and time together.",ideas:[{title:"Refresh your favorite corner",copy:"Rearrange a lamp, blanket or cushion you already own before buying anything.",href:"/lifestyle#home"},{title:"Plan a game night",copy:"Choose a shared activity that suits everyone's interests.",href:"/lifestyle#social"}]},
@@ -17,4 +18,16 @@ export function discoveryOffers(offers:readonly AssistantOffer[],now:number,limi
  const seen=new Set<string>(),categories=new Set<string>(),first:AssistantOffer[]=[],rest:AssistantOffer[]=[];
  for(const o of sorted){if(seen.has(o.product.id))continue;seen.add(o.product.id);if(categories.has(o.product.category.slug))rest.push(o);else{categories.add(o.product.category.slug);first.push(o);}}
  return [...first,...rest].slice(0,Math.min(12,limit));
+}
+
+/** Keep the existing department-diverse discovery order; expose only validated same-offer price signals. */
+export function featuredPriceSignals(offers:readonly AssistantOffer[],changes:readonly PriceChange[],available:boolean,now:number){
+ const signals=new Map<string,NonNullable<ReturnType<typeof reviewedPriceDrop>>>();
+ if(!available||!Number.isFinite(now))return signals;
+ for(const offer of offers){
+  const matches=changes.filter(c=>c.offerId===offer.id);
+  const drop=reviewedPriceDrop(offer,matches.length===1?matches[0]:undefined,now);
+  if(drop)signals.set(offer.id,drop);
+ }
+ return signals;
 }
