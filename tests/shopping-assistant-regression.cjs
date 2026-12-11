@@ -27,5 +27,20 @@ assert.equal(href(p({...req,need:"coffee maker",category:"kitchen"})),"/shop?q=c
 assert.equal(href(p({...req,need:"headphones under $35"})),null);
 assert.equal(href({...plan,words:["x".repeat(101)]}),null);
 assert.deepEqual(r([offer("zero",0,"Headphones"),offer("negative",-1,"Headphones"),offer("valid",2499,"Headphones")],plan,now).map(x=>x.offer.id),["valid"]);
+const comparison=r(rows,plan,now)[0];
+assert.deepEqual(comparison.alternatives.map(o=>o.id),["h"]);
+assert.equal(comparison.lowestRecordedCents,3000);
+assert.equal(comparison.comparableCount,2);
+assert.equal(r([a],plan,now)[0].lowestRecordedCents,null);
+assert.deepEqual(r(rows,plan,NaN),[]);
+assert.equal(r([a,{...h,price_cents:5000}],plan,now)[0].alternatives.length,0);
+assert.equal(r([a,{...h,expires_at:new Date(now).toISOString()}],plan,now)[0].alternatives.length,0);
+assert.equal(r([a,{...h,currency:"EUR"}],plan,now)[0].alternatives.length,0);
+const ui=fs.readFileSync("app/assistant/shopping-assistant.tsx","utf8");
+assert.ok(ui.includes("lowestRecordedCents"));
+assert.ok(ui.includes("Shipping and tax are not included."));
+assert.ok(ui.includes("router.refresh()"));
+assert.ok(ui.includes("<CompareToggle id={a.id}"));
+console.log("PASS concierge comparison: matching product alternatives, price evidence, strict budget and expiry");
 console.log("PASS shopping assistant: natural-language upper bounds, exact keyword matches, no budget widening, expiry, deduplication and no-match handling");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
