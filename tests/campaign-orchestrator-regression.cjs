@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-campaign-plan-"));
 try{
- cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts","src/lib/marketing/social-handoff.ts"],{stdio:"inherit"});
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts","src/lib/marketing/social-handoff.ts","src/lib/marketing/organic-acquisition.ts"],{stdio:"inherit"});
  const {planMarketingCampaign:p}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
  const {editorialTopics}=require(path.join(dir,"marketing","editorial-discovery.js"));
  const base={day:"2026-11-28",mode:"internal",eligibleOffers:0,authorizedSources:0,recentTopics:[]};
@@ -50,6 +50,19 @@ try{
  const handoff={status:"prepared",readiness:"internally_prepared",copy_status:"reviewed",visual_status:"reviewed",channel:"pinterest",format:"portrait",planned_on:"2026-12-01",campaign_name:"Fixture",hook:"Fixture hook",body:"Fixture body",cta:"Fixture CTA"};
  assert.match(socialHandoff(handoff,base.day),/NOT AUTHORIZED FOR PUBLICATION/);
  for(const patch of [{format:"square"},{status:"planned"},{copy_status:"archived"},{visual_status:"archived"},{planned_on:"2026-11-27"}])assert.equal(socialHandoff({...handoff,...patch},base.day),null);
+ const {acquisitionHandoffs}=require(path.join(dir,"marketing","organic-acquisition.js"));
+ for(const topic of editorialTopics){
+  const held=acquisitionHandoffs(topic.key,"partner_or_catalog_required","internal");
+  assert.ok(held.every(h=>h.publicationAllowed===false));
+  assert.equal(held.find(h=>h.key==="products").href,"/admin/imports/connect");
+  assert.equal(acquisitionHandoffs(topic.key,"existing_product_workflow_review","observe").find(h=>h.key==="products").href,"/admin/marketing/products");
+  assert.ok(held.some(h=>h.key==="seo")&&held.some(h=>h.key==="social")&&held.some(h=>h.key==="measurement"));
+  assert.deepEqual(acquisitionHandoffs(topic.key,"existing_product_workflow_review","paused"),[]);
+ }
+ assert.deepEqual(acquisitionHandoffs("__proto__","existing_product_workflow_review","internal"),[]);
+ assert.ok(acquisitionHandoffs("discover","evidence_unavailable","internal").some(h=>h.href==="/guides/wireless-headphone-buying-guide"));
+ assert.ok(fs.readFileSync("app/admin/launch/overseer/DiscoveryWorkforce.tsx","utf8").includes("acquisitionHandoffs(plan.topic,plan.productStatus,mode)"));
+ console.log("PASS coordinated acquisition: guide routing, catalog gates, modes and publication hold");
  console.log("PASS social planning dates, compatibility and review safeguards");
  console.log("PASS campaign creative presets, storyboard and private-mode safeguards");
  console.log("PASS competitive hypothesis routing and evidence safeguards");
