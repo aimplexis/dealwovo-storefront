@@ -22,10 +22,15 @@ const base="http://127.0.0.1:3000";
    const hero=page.getByRole("region",{name:"Discover Dealwovo shopping categories"});
    assert.equal(await hero.getByRole("link",{name:"Shop by product or budget"}).getAttribute("href"),"/shop#catalog-search");
    assert.equal(await hero.getByRole("link",{name:"Help me choose"}).getAttribute("href"),"/assistant");
-   const seasonal=page.getByRole("region",{name:"Make every occasion count."});
-   assert.equal(await seasonal.count(),1);
-   for(const [name,href] of [["Find a gift","/gifts"],["Explore deals","/deals"],["Shop smarter","/guides/holiday-shopping-budget-guide"]]){
-    const link=seasonal.getByRole("link",{name:new RegExp(name)});
+   const destinations=[
+    [hero,"Explore Gifts:","/gifts"],
+    [page.getByRole("region",{name:"Today's Deals"}),"Explore deals","/deals"],
+    [page.getByRole("region",{name:"Shopping resources"}),"Seasonal budget guide","/guides/holiday-shopping-budget-guide"]
+   ];
+   for(const [region,name,href] of destinations){
+    await region.waitFor();
+    assert.equal(await region.count(),1,name+" landmark");
+    const link=region.getByRole("link",{name:new RegExp(name)});
     assert.equal(await link.getAttribute("href"),href);
     await link.focus();
     assert.equal(await link.evaluate(e=>document.activeElement===e),true);
