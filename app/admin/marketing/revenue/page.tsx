@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {visualAccess} from "../visual/access";
 import {recordStatement} from "./actions";
 import {commissionStatuses,formatCents} from "../../../../src/lib/marketing/revenue-input";
+import {commercialDecisions,signedCents,type DecisionGroup} from "../../../../src/lib/marketing/profitability";
 import "../../admin.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"Revenue Intelligence | Dealwovo",robots:{index:false,follow:false}};
@@ -14,12 +15,29 @@ const notices:Record<string,string>={recorded:"Statement revision recorded. Not 
 export default async function Page({searchParams}:{searchParams:Promise<{days?:string;page?:string;notice?:string}>}){
  const a=await visualAccess();if(!a.ok)redirect("/admin/login");
  const p=await searchParams,days=periods.find(n=>String(n)===p.days)??90,page=/^[1-9][0-9]{0,5}$/.test(p.page??"")?Number(p.page):1;
- const [report,sources]=await Promise.all([a.db.rpc("marketing_revenue_report",{p_days:days,p_page:page}),a.db.from("catalog_feed_sources").select("id,name,provider,status").in("status",["authorized","disabled"]).order("name").order("id").limit(100)]);
+ const [report,sources,profitability]=await Promise.all([a.db.rpc("marketing_revenue_report",{p_days:days,p_page:page}),a.db.from("catalog_feed_sources").select("id,name,provider,status").in("status",["authorized","disabled"]).order("name").order("id").limit(100),a.db.rpc("profitability_report",{p_days:days})]);
  const r=report.data as Report|null,failed=!!(report.error||!r||!r.totals||!Array.isArray(r.items)||!Array.isArray(r.sources));
+ const raw=profitability.data as {days:number;approvedCents:string;paidCents:string;expenseCents:string;recordedContribution:string;unallocatedProductCosts:string;transactions:number;expenseCount:number;groups:DecisionGroup[]}|null;
+ const validMoney=(v:unknown):v is string=>typeof v==="string"&&/^\d{1,40}$/.test(v);
+ const profit= !profitability.error&&raw&&raw.days===days&&[raw.approvedCents,raw.paidCents,raw.expenseCents,raw.unallocatedProductCosts].every(validMoney)&&typeof raw.recordedContribution==="string"&&/^-?\d{1,41}$/.test(raw.recordedContribution)&&BigInt(raw.approvedCents)+BigInt(raw.paidCents)-BigInt(raw.expenseCents)===BigInt(raw.recordedContribution)&&Number.isSafeInteger(raw.transactions)&&raw.transactions>=0&&Number.isSafeInteger(raw.expenseCount)&&raw.expenseCount>=0&&Array.isArray(raw.groups)?raw:null;
+ const decisions=profit?commercialDecisions(profit.groups):[];
+ const productGroups=profit?profit.groups.filter(g=>g&&g.kind==="product"&&typeof g.key==="string"&&typeof g.label==="string"&&validMoney(g.earnings)&&validMoney(g.expenses)&&typeof g.contribution==="string"&&/^-?\d{1,41}$/.test(g.contribution)&&BigInt(g.earnings)-BigInt(g.expenses)===BigInt(g.contribution)):[];
  const href=(d:number,n=1)=>"/admin/marketing/revenue?days="+d+"&page="+n;
  return <main className="dw-admin"><div className="dw-admin-shell"><Link href="/admin/marketing">← Marketing Agent Studio</Link><p className="dw-admin-kicker">DEALWOVO / PRIVATE FINANCIAL EVIDENCE</p><h1>Revenue Intelligence.</h1><p><Link href="/admin/marketing/revenue/profitability">Profitability Intelligence ↗</Link> · <Link href="/admin/marketing/revenue/attribution">Conversion & attribution ↗</Link> · <Link href="/admin/marketing/revenue/expenses">Operating expenses ↗</Link> · <Link href="/admin/marketing/revenue/reconcile">Reconcile Awin statements ↗</Link></p><p className="dw-admin-muted">Owner-attested affiliate statement records only. Not verified bank deposits, accounting revenue, sales or profit. No external finance connections are enabled; outbound measurement activation is independently gated.</p>
  {p.notice&&<p role="status">{Object.hasOwn(notices,p.notice)?notices[p.notice]:"Check current ledger status."}</p>}
  <nav className="dw-admin-actions" aria-label="Transaction date period">{periods.map(d=><Link key={d} href={href(d)} aria-current={d===days?"page":undefined}>{d===0?"All time":d+" days"}</Link>)}</nav>
+ <section className="dw-admin-panel" aria-labelledby="revenue-priorities"><h2 id="revenue-priorities">Profitability and next actions</h2><p>Same selected period. Recorded contribution is approved unpaid plus network-reported paid commissions less documented expenses, not audited profit or verified cash. Pending commissions are excluded.</p>
+ {!profit?<p role="alert">Profitability evidence unavailable. Review the supporting reports before making decisions.</p>:<>
+ <div className="dw-admin-stats">{[["Recorded expenses",profit.expenseCents],["Recorded contribution",profit.recordedContribution],["Costs without product allocation",profit.unallocatedProductCosts]].map(([label,value])=><div key={label}><span>{signedCents(value)}</span><strong>{label}</strong></div>)}</div>
+ <p>{profit.transactions} recorded transactions · {profit.expenseCount} recorded expenses. Missing records are not zero actual income or costs.</p>
+ <h3>Prioritized review</h3>{profit.transactions===0&&<p>No recorded transactions. Confirm authorized sources and reconcile genuine affiliate statements before evaluating earnings.</p>}
+ {profit.expenseCount===0&&<p>Review actual operating expenses; no recorded receipts does not establish zero costs.</p>}
+ {BigInt(profit.unallocatedProductCosts)>BigInt(0)&&<p>Review unallocated costs using documented evidence before comparing products.</p>}
+ {!decisions.length&&<p>Insufficient campaign evidence for performance recommendations.</p>}
+ {decisions.slice(0,5).map(d=><article key={d.key} className="dw-admin-detail"><h4>{d.label}</h4><p>{d.action}</p><p>Recorded difference: {signedCents(d.contribution)}</p><Link href={(d.state==="reconcile"?"/admin/marketing/revenue/attribution":d.state==="review_costs"||d.state==="verify_costs"?"/admin/marketing/revenue/expenses":"/admin/marketing/revenue/profitability")+"?days="+days}>Review evidence ↗</Link></article>)}
+ <h3>Product contribution evidence</h3><p>Partial allocations and unmatched commissions prevent verified product profit rankings. Unknown allocations remain visible.</p>{!productGroups.length&&<p>No recorded product contribution evidence.</p>}{productGroups.slice(0,10).map(g=><div className="dw-admin-row" key={g.key}><strong>{g.label}</strong><span>Commissions {signedCents(g.earnings)} · costs {signedCents(g.expenses)} · difference {signedCents(g.contribution)}</span></div>)}
+ </>}
+ <nav className="dw-admin-actions" aria-label="Revenue evidence actions"><Link href={"/admin/marketing/revenue/profitability?days="+days}>Review full profitability report ↗</Link><Link href={"/admin/marketing/revenue/attribution?days="+days}>Review attribution ↗</Link><Link href="/admin/marketing/revenue/reconcile">Reconcile statements ↗</Link><Link href="/admin/marketing/revenue/expenses">Review expenses ↗</Link></nav><p>No automatic spending, publication or commercial activation.</p></section>
  {failed||!r?<p role="alert" className="dw-admin-warning">Financial report unavailable. No amounts can be confirmed.</p>:<>
  <p>Latest recorded revision per transaction, grouped by transaction date (UTC), not payment date.</p>
  <div className="dw-admin-stats">{[[formatCents(r.totals.pendingCents),"Reported pending"],[formatCents(r.totals.approvedCents),"Reported approved, unpaid"],[formatCents(r.totals.paidCents),"Reported paid"],[String(r.totals.transactions),"Recorded transactions"]].map(([n,label])=><div key={label}><span>{n}</span><strong>{label}</strong></div>)}</div>
