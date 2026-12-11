@@ -129,5 +129,17 @@ assert.ok(featured.includes("featuredPriceSignals(rows,changes,priceHistoryAvail
 assert.ok(featured.includes("not an advertised sale"));
 console.log("PASS featured price signals: same offer, matching current price, missing evidence, duplicates and expiry");
 console.log("PASS featured showcase: existing verified catalog, five-product cap, honest label and empty state");
+assert.deepEqual(prefs.preferredShopPaths({interests:["tech","coffee","unknown","tech"],budget:"50"}).map(p=>p.href),["/shop?category=electronics&budget=50#verified-offers","/shop?category=kitchen&budget=50#verified-offers"]);
+assert.deepEqual(prefs.preferredShopPaths(prefs.emptyPreferences()),[]);
+assert.equal(prefs.preferredShopPaths({interests:["travel"],budget:"invalid"})[0].href,"/shop?category=travel&budget=all#verified-offers");
+const wishlistView=fs.readFileSync("app/wishlist/wishlist-view.tsx","utf8");
+assert.ok(wishlistView.includes("preferredShopPaths(prefs)"));
+assert.ok(wishlistView.includes('href="/newsletter"'));
+assert.ok(wishlistView.includes("No email subscription, background alerts or preference profile is created."));
+const newsletterPreview=fs.readFileSync("app/newsletter/preview-preferences.tsx","utf8");
+assert.ok(newsletterPreview.includes('href={destination}'));
+assert.ok(newsletterPreview.includes('href="/wishlist"'));
+assert.ok(newsletterPreview.includes("This selection is not saved."));
+console.log("PASS return shopping: explicit interests, budget filters, newsletter preview and saved product links");
 console.log("PASS customer experience: opt-in history, expiry, bounds, safe slugs, preference validation, guidance, price evidence, English declaration and route anchors");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
