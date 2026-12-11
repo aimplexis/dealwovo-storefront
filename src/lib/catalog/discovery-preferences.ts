@@ -17,3 +17,10 @@ export function readPreferences(raw:string|null):Preferences{
  }catch{return emptyPreferences();}
 }
 export function discoveryPaths(p:Preferences){return interests.filter(i=>p.interests.includes(i.id));}
+
+/** Explicitly selected browser preferences become ordinary catalog filter links, never a tracking profile. */
+export function preferredShopPaths(p:Preferences){
+ const safe=readPreferences(JSON.stringify(p));
+ const categories:Record<string,string>={tech:"electronics",home:"home",coffee:"kitchen",care:"beauty",travel:"travel",social:"toys"};
+ return discoveryPaths(safe).map(i=>({id:i.id,label:i.label,href:"/shop?"+new URLSearchParams({category:categories[i.id],budget:safe.budget}).toString()+"#verified-offers"}));
+}
