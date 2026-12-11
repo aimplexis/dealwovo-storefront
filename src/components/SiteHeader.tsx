@@ -25,7 +25,7 @@ export default function SiteHeader(){
   return ()=>window.removeEventListener("keydown",onKey);
  },[open]);
  return <>
-  <div className="dw2-announcement"><span className="dw2-announcement-star" aria-hidden="true">✳</span> A BETTER KIND OF DISCOVERY <span className="dw2-announcement-sep">/</span> <strong>EVERYDAY FINDS & SPECIAL MOMENTS</strong> <span className="dw2-announcement-star" aria-hidden="true">✳</span></div>
+  <div className="dw2-announcement">A BETTER KIND OF DISCOVERY <span className="dw2-announcement-sep">/</span> <strong>EVERYDAY FINDS & SPECIAL MOMENTS</strong></div>
   <header className="dw2-header" onBlur={event=>{if(open&&!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}}>
    <div className="dw2-header-inner wrap">
     <Link href="/" className="dw2-logo" aria-label="Dealwovo home">deal<span>wovo</span><b>.</b></Link>
