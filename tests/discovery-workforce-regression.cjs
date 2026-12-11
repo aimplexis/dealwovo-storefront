@@ -30,5 +30,13 @@ try{
  }
  assert.equal(prepareEditorialDraft("invalid","social"),null);
  assert.equal(prepareEditorialDraft("unexpected","publish"),null);
+ const discoveryPage=fs.readFileSync("app/admin/discovery/page.tsx","utf8");
+ assert.ok(discoveryPage.includes("First assortment — next action"));
+ assert.ok(discoveryPage.includes("report.authorizedSources===0"));
+ assert.ok(discoveryPage.includes("report.eligibleCandidates===0"));
+ assert.ok(discoveryPage.includes("10–20 distinct authorized products"));
+ assert.ok(discoveryPage.includes("No automatic publication, provider activation or checkout."));
+ for(const href of ["/admin/imports/connect","/admin/imports#review-queue","/admin/discovery/opportunities","/admin/quality"])assert.ok(discoveryPage.includes(href));
+ console.log("PASS first assortment workflow: existing onboarding, evidence and review handoffs");
  console.log("PASS discovery workforce: product quality concerns, freshness, evidence and 24 editorial draft combinations");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
