@@ -354,8 +354,8 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
 @media(prefers-reduced-motion:reduce){.dw-featured-five-picture img{transition:none!important;transform:none!important}}
 
 
-/* Founder-approved Option B: premium lavender announcement strip. */
-.dw2-announcement{box-sizing:border-box;min-height:44px;padding:9px 16px;background:#c5b4e8;color:#151625;font-size:15px;font-weight:650;letter-spacing:.055em;line-height:1.4;gap:12px;text-align:center;flex-wrap:wrap}
+/* Founder-approved Option A: warm champagne announcement strip. */
+.dw2-announcement{box-sizing:border-box;min-height:44px;padding:9px 16px;background:#e6d5bc;color:#30271e;font-size:15px;font-weight:650;letter-spacing:.055em;line-height:1.4;gap:12px;text-align:center;flex-wrap:wrap}
 .dw2-announcement strong{color:inherit;font-weight:650;letter-spacing:inherit}
 .dw2-announcement .dw2-announcement-star{color:#151625;font-size:15px;line-height:1}
 .dw2-announcement .dw2-announcement-sep{opacity:.7}
