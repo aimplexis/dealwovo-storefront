@@ -67,3 +67,18 @@ export function catalogSearchHref(plan:Extract<Plan,{ok:true}>):string|null{
  }
  return "/shop?"+new URLSearchParams({q,category:plan.category,budget,sort:"recent"}).toString()+"#verified-offers";
 }
+
+/** Preserve the shopper's keywords and supported strict price ceiling when changing tools. */
+export function assistantSearchHref(q:string,category:string,budget:string):string|null{
+ if(q.length>100||!(category==="all"||/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)&&category.length<=150)||!["all","25","50","100"].includes(budget))return null;
+ const need=q.trim();if(!need&&category==="all"&&budget==="all")return "/assistant";
+ return "/assistant?"+new URLSearchParams({q:need,category,budget}).toString()+"#assistant-form";
+}
+export function assistantInitialRequest(params:Record<string,string|string[]|undefined>):Request{
+ const q=typeof params.q==="string"?params.q.trim().slice(0,100):"";
+ const category=typeof params.category==="string"&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.category)&&params.category.length<=150?params.category:"all";
+ const budget=typeof params.budget==="string"&&["25","50","100","150"].includes(params.budget)?params.budget:"";
+ // Catalog handoffs preserve strict "under" bounds rather than widening to inclusive maxima.
+ const fromSearch=typeof params.q==="string"||typeof params.category==="string";
+ return {need:q,category,maxBudget:fromSearch&&budget?String(Number(budget)-0.01):budget,purpose:params.purpose==="gift"?"gift":"self"};
+}

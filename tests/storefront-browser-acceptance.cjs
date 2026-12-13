@@ -44,6 +44,14 @@ const base="http://127.0.0.1:3000";
     assert.equal(await menu.getAttribute("aria-expanded"),"false");
     assert.equal(await menu.evaluate(e=>document.activeElement===e),true);
    }
+   await page.goto(base+"/shop?q=headphones&category=electronics&budget=50");
+   assert.equal(await page.getByRole("heading",{name:"Search products",exact:true}).count(),1);
+   const help=page.getByRole("link",{name:/Get guidance for this search/});
+   await help.click();
+   await page.waitForURL("**/assistant?*");
+   assert.equal(await page.locator("#dw-assistant-need").inputValue(),"headphones");
+   assert.equal(await page.locator("#dw-assistant-category").inputValue(),"electronics");
+   assert.equal(await page.locator("#dw-assistant-budget").inputValue(),"49.99");
    await page.goto(base+"/admin");
    assert.match(page.url(),/\/admin\/login/);
    assert.deepEqual(errors,[],"Unhandled browser errors at "+width);
