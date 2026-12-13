@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {SaveProduct} from "../../src/components/WishlistProvider";
 import {useEffect,useMemo,useState} from "react";
-import {currentComparison,comparePrices,comparisonHref} from "../../src/lib/catalog/comparison";
+import {currentComparison,comparePrices,comparisonHref,comparisonPrice as price} from "../../src/lib/catalog/comparison";
 import type {AssistantOffer} from "../../src/lib/catalog/shopping-assistant";
-const price=(n:number|null,currency:string)=>{if(n===null||!Number.isSafeInteger(n)||n<0)return "See retailer price";try{return new Intl.NumberFormat("en-US",{style:"currency",currency}).format(n/100);}catch{return "See retailer price";}};
 export default function ComparisonView({ids,invalid,offers,available}:{ids:string[];invalid:boolean;offers:AssistantOffer[];available:boolean}){
+ const router=useRouter();
  const [now,setNow]=useState(()=>Date.now());
- useEffect(()=>{const update=()=>setNow(Date.now());const i=window.setInterval(update,30000);window.addEventListener("focus",update);return()=>{window.clearInterval(i);window.removeEventListener("focus",update);};},[]);
+ useEffect(()=>{const update=()=>setNow(Date.now());const i=window.setInterval(update,30000);const refresh=()=>{update();if(ids.length)router.refresh();};window.addEventListener("focus",refresh);return()=>{window.clearInterval(i);window.removeEventListener("focus",refresh);};},[router,ids.length]);
  const current=useMemo(()=>currentComparison(offers,ids,now),[offers,ids,now]),summary=comparePrices(current);
  return <main className="dw-compare-page"><section className="dw-compare-hero"><div className="wrap"><span className="dw-compare-kicker">✳ DEALWOVO / CHOOSE WITH CONFIDENCE</span><h1>Good finds.<br/><em>Better decisions.</em></h1><p>Compare up to four reviewed offers, side by side. See what matters before visiting the retailer.</p><Link className="dw-compare-action" href="/shop#verified-offers">Browse products ↗</Link></div></section><section className="wrap dw-compare-body"><span className="dw2-eyebrow">YOUR COMPARISON</span><h2>Make the choice yours.</h2>
  {invalid?<p role="alert" className="dw-compare-notice">This comparison link is invalid. Select up to four distinct offers from the Shop or Shopping Assistant.</p>:!available?<p role="alert" className="dw-compare-notice">The catalog is unavailable. Reload later; no stale comparison is displayed.</p>:!ids.length?<div className="dw-compare-notice"><h3>Start with two finds.</h3><p>Choose the Compare offer checkbox on product cards in the Shop or Shopping Assistant. You can compare two to four offers in one view.</p><Link href="/assistant">Find products with the Shopping Assistant ↗</Link></div>:<>

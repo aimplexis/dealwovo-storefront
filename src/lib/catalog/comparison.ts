@@ -27,3 +27,9 @@ export function comparePrices(offers:readonly AssistantOffer[]){
  const values=offers.map(o=>o.price_cents!);
  return {min:Math.min(...values),max:Math.max(...values),difference:Math.max(...values)-Math.min(...values)};
 }
+
+/** Match storefront price presentation: only positive recorded USD amounts. */
+export function comparisonPrice(n:number|null,currency:string){
+ if(currency!=="USD"||typeof n!=="number"||!Number.isSafeInteger(n)||n<=0)return "See retailer price";
+ return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
+}
