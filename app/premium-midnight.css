@@ -361,3 +361,30 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
 .dw2-announcement .dw2-announcement-sep{opacity:.7}
 @media(max-width:720px){.dw2-announcement{min-height:42px;font-size:12px;gap:6px;padding:8px 10px;letter-spacing:.035em}.dw2-announcement .dw2-announcement-star{font-size:12px}}
 @media(max-width:480px){.dw2-announcement{font-size:11px;gap:4px}.dw2-announcement strong{display:block;flex-basis:100%}.dw2-announcement .dw2-announcement-star{display:none}}
+
+
+/* Premium Intelligent Retail: customer-facing presentation, existing actions preserved. */
+.dw-home-classic .dw21-concierge-strip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;margin-block:24px;padding:26px clamp(18px,3vw,38px);background:#29223b;color:#f7f7fa;border:1px solid #554868;border-radius:20px}
+.dw-home-classic .dw21-concierge-mark{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#f7f7fa;color:#7350ce;font-size:32px}
+.dw-home-classic .dw21-concierge-strip .dw2-eyebrow{color:#c5b4e8}
+.dw-home-classic .dw21-concierge-strip h2{font-size:clamp(23px,2.8vw,36px);line-height:1.15;letter-spacing:-.035em;margin:7px 0}
+.dw-home-classic .dw21-concierge-strip p{max-width:650px;color:#dddce6;line-height:1.6;margin:0;font-size:14px}
+.dw-home-classic .dw21-concierge-strip a{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:normal}
+.dw-home-classic .dw21-concierge-strip a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.dw-home-classic .dw-commerce-departments{padding-block:36px}
+.dw-home-classic .dw-commerce-department{min-height:112px;border-radius:14px;box-shadow:none}
+.dw-home-classic .dw-commerce-department strong{font-size:14px;font-weight:650}
+.dw-home-classic .dw-wow-copy h1{font-weight:720;letter-spacing:-.045em;text-transform:none}
+.dw-home-classic .dw-wow-lead{font-size:clamp(15px,1.3vw,18px);line-height:1.65}
+.dw-home-classic .dw21-search .dw-revenue-search input{min-height:52px}
+.dw-home-classic .dw21-search .dw-revenue-search button{min-height:52px}
+.dw2-header .dw2-desktop-nav a{font-size:13px;font-weight:650}
+.dw2-header .dw2-header-cta{min-height:44px}
+.dw2-shop .dw-full-search{gap:12px}
+.dw2-shop .dw-full-search input,.dw2-shop .dw-full-search select{border-radius:9px}
+.dw2-shop .dw-full-search button{border-radius:10px}
+.dw-wow-shop .dw-revenue-catalog .dw-wow-product-card{border-radius:16px}
+.dw-assistant .dw-assistant-input,.dw-assistant .dw-assistant-results,.dw-wishlist .dw-wishlist-card,.dw-compare-page .dw-compare-scroll{border-radius:16px;box-shadow:0 4px 18px #15162508}
+.dw-product-page .dw-product-buybox,.dw-product-page .dw-product-offer{box-shadow:none}
+@media(max-width:960px){.dw-home-classic .dw21-concierge-strip{grid-template-columns:auto minmax(0,1fr);gap:16px;margin-inline:16px}.dw-home-classic .dw21-concierge-strip>a{grid-column:1/-1;justify-self:start}}
+@media(max-width:570px){.dw-home-classic .dw21-concierge-strip{grid-template-columns:1fr;margin-block:16px;padding:18px;gap:12px}.dw-home-classic .dw21-concierge-mark{width:44px;height:44px;font-size:24px}.dw-home-classic .dw21-concierge-strip>a{justify-self:stretch}.dw-home-classic .dw-commerce-departments{padding-block:26px}.dw-home-classic .dw-commerce-department{min-height:96px}}
