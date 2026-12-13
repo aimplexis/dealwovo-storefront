@@ -20,3 +20,15 @@ export function planMarketingCampaign(input:CampaignPlanInput){
  const drafts=mode==="internal"?channels.map(channel=>prepareEditorialDraft(topic.key,channel)).filter(d=>d!==null):[];
  return {day,productStatus,topic:topic.key,selection,demandBasis:selected??null,competitiveBasis:competitive??null,objective:"Qualified visits to original shopping guidance",destination:topic.href,taskKey:"editorial:"+day+":"+topic.key,drafts,state:mode==="internal"?"private_drafts" as const:"plan_only" as const,modelCalls:0,publicationAllowed:false as const,reviewRequired:true as const,measurement:"Measure qualified visits and seller referrals only after approved distribution and attribution."};
 }
+
+/** Exact recorded editorial labels only; legacy themes are not equivalent to topic IDs. */
+export function recentEditorialTopics(rows:unknown,total:unknown):string[]|null{
+ if(!Array.isArray(rows)||!Number.isSafeInteger(total)||total!==rows.length||rows.length>100)return null;
+ const keys=new Set<string>();
+ for(const row of rows){
+  if(!row||typeof row.campaign_name!=="string"||!["draft","reviewed","archived"].includes(row.status))return null;
+  const topic=editorialTopics.find(t=>t.label===row.campaign_name);
+  if(topic)keys.add(topic.key);
+ }
+ return [...keys].sort();
+}

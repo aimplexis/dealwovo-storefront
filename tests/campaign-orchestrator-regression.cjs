@@ -2,10 +2,18 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("nod
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-campaign-plan-"));
 try{
  cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/marketing/campaign-orchestrator.ts","src/lib/marketing/campaign-creative.ts","src/lib/marketing/social-handoff.ts","src/lib/marketing/organic-acquisition.ts"],{stdio:"inherit"});
- const {planMarketingCampaign:p}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
+ const {planMarketingCampaign:p,recentEditorialTopics:recent}=require(path.join(dir,"marketing","campaign-orchestrator.js"));
  const {editorialTopics}=require(path.join(dir,"marketing","editorial-discovery.js"));
  const base={day:"2026-11-28",mode:"internal",eligibleOffers:0,authorizedSources:0,recentTopics:[]};
  const first=p(base);
+ assert.deepEqual(recent([],0),[]);
+ const records=[{campaign_name:editorialTopics[0].label,status:"draft"},{campaign_name:editorialTopics[0].label,status:"reviewed"},{campaign_name:"Legacy campaign",status:"archived"}];
+ assert.deepEqual(recent(records,3),[editorialTopics[0].key]);
+ assert.equal(recent(records,4),null);assert.equal(recent(null,0),null);assert.equal(recent([{campaign_name:"x",status:"unknown"}],1),null);
+ assert.equal(recent(Array(101).fill(records[0]),101),null);
+ assert.notEqual(p({...base,recentTopics:recent(records,3)}).topic,editorialTopics[0].key);
+ const workforce=fs.readFileSync("app/admin/launch/overseer/DiscoveryWorkforce.tsx","utf8");
+ for(const snippet of ["recentEditorialTopics(history.data,history.count)","recent===null?null:planMarketingCampaign","newsletter_issues","financeState"])assert.ok(workforce.includes(snippet));
  assert.equal(first.state,"private_drafts");assert.equal(first.productStatus,"partner_or_catalog_required");assert.equal(first.drafts.length,3);assert.equal(first.modelCalls,0);assert.equal(first.publicationAllowed,false);assert.equal(first.reviewRequired,true);
  assert.deepEqual(p(base),first);
  assert.equal(p({...base,mode:"observe"}).drafts.length,0);
