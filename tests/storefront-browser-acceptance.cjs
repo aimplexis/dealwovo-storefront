@@ -1,6 +1,14 @@
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const base="http://127.0.0.1:3000";
+const fs=require("node:fs/promises");
+const path=require("node:path");
+const screenshots=path.join(process.cwd(),"artifacts","storefront-visual");
+async function capture(page,width,area){
+ await fs.mkdir(screenshots,{recursive:true});
+ await page.evaluate(async()=>{await document.fonts.ready;});
+ await page.screenshot({path:path.join(screenshots,`${width}-${area}.png`),fullPage:true,animations:"disabled",timeout:30000});
+}
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try{
@@ -8,7 +16,7 @@ const base="http://127.0.0.1:3000";
    const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
    const page=await context.newPage();
    const errors=[];page.on("pageerror",e=>errors.push(e.message));
-   for(const route of ["/","/shop","/gifts","/assistant","/compare","/wishlist"]){
+   for(const route of ["/","/shop","/gifts","/assistant","/compare","/wishlist","/deals"]){
     const response=await page.goto(base+route,{waitUntil:"domcontentloaded"});
     assert.equal(response.status(),200,route);
     await page.locator("main").waitFor();
@@ -17,6 +25,7 @@ const base="http://127.0.0.1:3000";
     const metrics=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,domContentLoadedMs:Math.round(performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd)}));
     console.log(JSON.stringify({width,route,...metrics}));
     assert.ok(metrics.scrollWidth<=metrics.width+2,route+" horizontal overflow at "+width);
+    await capture(page,width,route==="/"?"homepage":route.slice(1));
    }
    await page.goto(base+"/");
    const hero=page.getByRole("region",{name:"Discover Dealwovo shopping categories"});
@@ -35,17 +44,20 @@ const base="http://127.0.0.1:3000";
     await link.focus();
     assert.equal(await link.evaluate(e=>document.activeElement===e),true);
    }
+   if(width>960)await capture(page,width,"navigation-desktop");
    const skip=page.getByRole("link",{name:"Skip to content"});
    await skip.focus();assert.equal(await skip.evaluate(e=>document.activeElement===e),true);
    if(width<=960){
     const menu=page.locator(".dw2-menu-toggle");
     await menu.click();assert.equal(await menu.getAttribute("aria-expanded"),"true");
+    await capture(page,width,"navigation-open");
     await page.keyboard.press("Escape");
     assert.equal(await menu.getAttribute("aria-expanded"),"false");
     assert.equal(await menu.evaluate(e=>document.activeElement===e),true);
    }
    await page.goto(base+"/shop?q=headphones&category=electronics&budget=50");
    assert.equal(await page.getByRole("heading",{name:"Search products",exact:true}).count(),1);
+   await capture(page,width,"catalog-search");
    const help=page.getByRole("link",{name:/Get guidance for this search/});
    await help.click();
    await page.waitForURL("**/assistant?*");
