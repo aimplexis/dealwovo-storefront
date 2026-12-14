@@ -70,7 +70,7 @@ export function catalogSearchHref(plan:Extract<Plan,{ok:true}>,preciseEnabled=fa
 }
 
 /** Preserve the shopper's keywords and supported strict price ceiling when changing tools. */
-function validPreciseHandoff(budget:string){const m=/^(lt|lte):([1-9]\\d{0,8})$/.exec(budget);return !!m&&Number(m[2])<=100000000&&(m[1]!=="lt"||Number(m[2])>1);}
+function validPreciseHandoff(budget:string){const m=/^(lt|lte):([1-9][0-9]{0,8})$/.exec(budget);return !!m&&Number(m[2])<=100000000&&(m[1]!=="lt"||Number(m[2])>1);}
 export function assistantSearchHref(q:string,category:string,budget:string):string|null{
  if(q.length>100||!(category==="all"||/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)&&category.length<=150)||(!["all","25","50","100"].includes(budget)&&!validPreciseHandoff(budget)))return null;
  const need=q.trim();if(!need&&category==="all"&&budget==="all")return "/assistant";
