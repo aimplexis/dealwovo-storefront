@@ -56,21 +56,23 @@ export function recommendOffers(offers:readonly AssistantOffer[],plan:Extract<Pl
 }
 
 // Only hand off budgets the existing catalog can represent exactly in whole cents.
-export function catalogSearchHref(plan:Extract<Plan,{ok:true}>):string|null{
+export function catalogSearchHref(plan:Extract<Plan,{ok:true}>,preciseEnabled=false):string|null{
  const q=plan.words.join(" ");
  if(q.length>100)return null;
  let budget="all";
  if(plan.maxCents!==null){
   const exclusiveLimit=plan.maxCents+(plan.exclusive?0:1);
-  if(![2500,5000,10000].includes(exclusiveLimit))return null;
-  budget=String(exclusiveLimit/100);
+  if([2500,5000,10000].includes(exclusiveLimit))budget=String(exclusiveLimit/100);
+  else if(preciseEnabled)budget=(plan.exclusive?"lt:":"lte:")+plan.maxCents;
+  else return null;
  }
  return "/shop?"+new URLSearchParams({q,category:plan.category,budget,sort:"recent"}).toString()+"#verified-offers";
 }
 
 /** Preserve the shopper's keywords and supported strict price ceiling when changing tools. */
+function validPreciseHandoff(budget:string){const m=/^(lt|lte):([1-9]\\d{0,8})$/.exec(budget);return !!m&&Number(m[2])<=100000000&&(m[1]!=="lt"||Number(m[2])>1);}
 export function assistantSearchHref(q:string,category:string,budget:string):string|null{
- if(q.length>100||!(category==="all"||/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)&&category.length<=150)||!["all","25","50","100"].includes(budget))return null;
+ if(q.length>100||!(category==="all"||/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)&&category.length<=150)||(!["all","25","50","100"].includes(budget)&&!validPreciseHandoff(budget)))return null;
  const need=q.trim();if(!need&&category==="all"&&budget==="all")return "/assistant";
  return "/assistant?"+new URLSearchParams({q:need,category,budget}).toString()+"#assistant-form";
 }
@@ -80,5 +82,7 @@ export function assistantInitialRequest(params:Record<string,string|string[]|und
  const budget=typeof params.budget==="string"&&["25","50","100","150"].includes(params.budget)?params.budget:"";
  // Catalog handoffs preserve strict "under" bounds rather than widening to inclusive maxima.
  const fromSearch=typeof params.q==="string"||typeof params.category==="string";
- return {need:q,category,maxBudget:fromSearch&&budget?String(Number(budget)-0.01):budget,purpose:params.purpose==="gift"?"gift":"self"};
+ const precise=typeof params.budget==="string"&&validPreciseHandoff(params.budget)?params.budget.split(":"):null;
+ const preciseMax=precise?((Number(precise[1])-(precise[0]==="lt"?1:0))/100).toFixed(2):null;
+ return {need:q,category,maxBudget:preciseMax??(fromSearch&&budget?String(Number(budget)-0.01):budget),purpose:params.purpose==="gift"?"gift":"self"};
 }
