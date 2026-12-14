@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-cx-"));
 try{
-const modules=["recent-discovery","discovery-preferences","concierge-guidance","recommendation-evidence","discovery-edit","personalized-discovery"];
+const modules=["recent-discovery","discovery-preferences","concierge-guidance","recommendation-evidence","discovery-edit","personalized-discovery","return-shopping"];
 cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,...modules.map(m=>"src/lib/catalog/"+m+".ts")],{stdio:"inherit"});
 const recent=require(path.join(dir,"recent-discovery.js")),prefs=require(path.join(dir,"discovery-preferences.js")),guide=require(path.join(dir,"concierge-guidance.js")),evidence=require(path.join(dir,"recommendation-evidence.js"));
 const discovery=require(path.join(dir,"discovery-edit.js"));
@@ -141,6 +141,12 @@ const newsletterPreview=fs.readFileSync("app/newsletter/preview-preferences.tsx"
 assert.ok(newsletterPreview.includes('href={destination}'));
 assert.ok(newsletterPreview.includes('href="/wishlist"'));
 assert.ok(newsletterPreview.includes("This selection is not saved."));
+const {returnShoppingEdit}=require(path.join(dir,"return-shopping.js"));
+const returnId="00000000-0000-4000-8000-000000000101";
+assert.deepEqual(returnShoppingEdit(prefs.emptyPreferences(),[]),{savedCount:0,targetCount:0,budgetHref:"/shop?budget=all#verified-offers"});
+assert.deepEqual(returnShoppingEdit({interests:["tech"],budget:"50"},[{id:returnId,title:"Fixture",targetCents:3000},{id:returnId,title:"Duplicate"},{id:"bad",title:"Invalid"}]),{savedCount:1,targetCount:1,budgetHref:"/shop?budget=50#verified-offers"});
+assert.equal(returnShoppingEdit({interests:[],budget:"invalid"},[{id:returnId,title:"Fixture",targetCents:-1}]).targetCount,0);
+console.log("PASS return shopping summary: validated targets, deduplication and budget fallback");
 console.log("PASS return shopping: explicit interests, budget filters, newsletter preview and saved product links");
 const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
 const personalOffer=(n,slug,category,price,patch={})=>({id:id(n+100),price_cents:price,currency:"USD",verified_at:new Date(now-1000).toISOString(),expires_at:new Date(now+1000).toISOString(),product:{id:id(n),slug,title:slug,description:"Fixture",image_url:null,category:{slug:category,name:category}},merchant:{name:"Fixture"},...patch});
