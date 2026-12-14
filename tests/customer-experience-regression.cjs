@@ -1,10 +1,11 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-cx-"));
 try{
-const modules=["recent-discovery","discovery-preferences","concierge-guidance","recommendation-evidence","discovery-edit"];
+const modules=["recent-discovery","discovery-preferences","concierge-guidance","recommendation-evidence","discovery-edit","personalized-discovery"];
 cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,...modules.map(m=>"src/lib/catalog/"+m+".ts")],{stdio:"inherit"});
 const recent=require(path.join(dir,"recent-discovery.js")),prefs=require(path.join(dir,"discovery-preferences.js")),guide=require(path.join(dir,"concierge-guidance.js")),evidence=require(path.join(dir,"recommendation-evidence.js"));
 const discovery=require(path.join(dir,"discovery-edit.js"));
+const {personalizedOffers}=require(path.join(dir,"personalized-discovery.js"));
 const now=Date.parse("2026-11-24T12:00:00Z"),entry=(slug,seenAt=now)=>({slug,title:"Fixture "+slug,seenAt});
 const read=items=>recent.readRecent(JSON.stringify({enabled:true,items}),now);
 assert.deepEqual(recent.readRecent(null,now),{enabled:false,items:[]});
@@ -141,5 +142,20 @@ assert.ok(newsletterPreview.includes('href={destination}'));
 assert.ok(newsletterPreview.includes('href="/wishlist"'));
 assert.ok(newsletterPreview.includes("This selection is not saved."));
 console.log("PASS return shopping: explicit interests, budget filters, newsletter preview and saved product links");
+const id=n=>"00000000-0000-4000-8000-"+String(n).padStart(12,"0");
+const personalOffer=(n,slug,category,price,patch={})=>({id:id(n+100),price_cents:price,currency:"USD",verified_at:new Date(now-1000).toISOString(),expires_at:new Date(now+1000).toISOString(),product:{id:id(n),slug,title:slug,description:"Fixture",image_url:null,category:{slug:category,name:category}},merchant:{name:"Fixture"},...patch});
+const savedProduct=personalOffer(1,"headphones","electronics",2000),related=personalOffer(2,"keyboard","electronics",2400),outside=personalOffer(3,"speaker","electronics",2500),expired=personalOffer(4,"expired","electronics",1000,{expires_at:new Date(now).toISOString()}),unknown=personalOffer(5,"unknown","electronics",null);
+const personalRows=[savedProduct,related,outside,expired,unknown];
+const choices={interests:["tech"],budget:"25"},off={enabled:false,items:[]};
+assert.deepEqual(personalizedOffers(personalRows,choices,off,[],now).map(x=>x.offer.product.slug),["headphones","keyboard"]);
+assert.deepEqual(personalizedOffers(personalRows,prefs.emptyPreferences(),off,[],now),[]);
+const targetRows=personalizedOffers(personalRows,choices,off,[{id:id(1),title:"Untrusted stored title",targetCents:2000}],now);
+assert.ok(targetRows[0].reasons.includes("Meets your saved price target"));
+assert.equal(targetRows[0].offer.product.slug,"headphones");
+assert.deepEqual(personalizedOffers([savedProduct,related],prefs.emptyPreferences(),{enabled:false,items:[entry("headphones")]},[],now),[]);
+assert.ok(personalizedOffers([savedProduct,related],prefs.emptyPreferences(),{enabled:true,items:[entry("headphones")]},[],now).some(x=>x.offer.product.slug==="keyboard"));
+assert.deepEqual(personalizedOffers([savedProduct],choices,off,[],NaN),[]);
+assert.equal(personalizedOffers([savedProduct,{...savedProduct,id:id(900)}],choices,off,[],now).length,1);
+console.log("PASS local personalization: explicit interests, budget, saved targets, recent consent, related categories and expiry");
 console.log("PASS customer experience: opt-in history, expiry, bounds, safe slugs, preference validation, guidance, price evidence, English declaration and route anchors");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
