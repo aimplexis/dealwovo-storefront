@@ -2,6 +2,8 @@ const assert=require("node:assert/strict");
 const {chromium}=require("playwright");
 const fs=require("node:fs/promises");
 const path=require("node:path");
+const base=process.env.STOREFRONT_TEST_BASE||"http://127.0.0.1:3000";
+assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
 (async()=>{
  const browser=await chromium.launch({headless:true});
  const dir=path.join(process.cwd(),"artifacts","storefront-visual");
@@ -12,7 +14,7 @@ const path=require("node:path");
    const page=await context.newPage();
    const errors=[];page.on("pageerror",e=>errors.push(e.message));
    for(const [route,area] of [["/shop","populated-catalog"],["/product/fixture-headphones","populated-product"],["/deals","populated-deals"]]){
-    const response=await page.goto("http://127.0.0.1:3000"+route,{waitUntil:"domcontentloaded"});
+    const response=await page.goto(base+route,{waitUntil:"domcontentloaded"});
     assert.equal(response.status(),200,route);
     await page.locator("main").waitFor();
     await page.getByText("Fixture headphones",{exact:true}).first().waitFor();
