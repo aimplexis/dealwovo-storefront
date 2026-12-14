@@ -17,13 +17,13 @@ const worlds: Discovery[] = [
   },
   {
     name: "THE GIFT EDIT", short: "Gifts", eyebrow: "02 / MORE THOUGHTFUL",
-    description: "Something they'll actually remember.", href: "/gifts",
+    description: "Thoughtful ideas for every occasion.", href: "/gifts",
     image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1800&q=90",
     alt: "Thoughtfully wrapped presents for special occasions", theme: "pink"
   },
   {
     name: "THE EVERYDAY EDIT", short: "Living", eyebrow: "03 / A LITTLE BETTER",
-    description: "Make ordinary moments feel extraordinary.", href: "/essentials",
+    description: "Practical finds for everyday living.", href: "/essentials",
     image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1800&q=90",
     alt: "Modern welcoming home kitchen interior", theme: "lavender"
   }
@@ -87,14 +87,14 @@ export default function ShopSpotlight() {
       <div className="dw-wow-copy">
         <div className="dw-wow-overline"><span className="dw-wow-ping"/> THOUGHTFUL SHOPPING STARTS HERE <span className="dw-wow-rule"/></div>
         <h1>GOOD FINDS.<br/><span className="dw-wow-headline-pop">GREAT FEELINGS<span className="dw-wow-period">.</span></span></h1>
-        <p className="dw-wow-lead">Discover great products for everyday life and every occasion. Explore better value, compare prices and shop confidently with Dealwovo.</p>
+        <p className="dw-wow-lead">Discover useful everyday essentials, thoughtful gifts and clever gadgets. Explore by interest or budget, compare reviewed retailer offers and find something that fits your life.</p>
         <div className="dw-wow-actions">
-          <Link className="dw-wow-primary" href="/shop#catalog-search">Shop by product or budget <span aria-hidden="true">↗</span></Link>
-          <Link className="dw-wow-secondary" href="/assistant">Help me choose <span aria-hidden="true">→</span></Link>
+          <Link className="dw-wow-primary" href="/shop#catalog-search">Explore the shop <span aria-hidden="true">↗</span></Link>
+          <Link className="dw-wow-secondary" href="/assistant">Find my perfect match <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="dw-wow-social-proof"><span className="dw-wow-spark" aria-hidden="true">✳</span><div><strong>SHOP WITH CONFIDENCE.</strong><small>Reviewed offers and clear retailer destinations when available.</small></div></div>
+        <div className="dw-wow-social-proof"><span className="dw-wow-spark" aria-hidden="true">✳</span><div><strong>SHOP WITH CONFIDENCE.</strong><small>Compare reviewed prices when available. Purchase directly from the retailer.</small></div></div>
       </div>
-      <div className="dw-wow-scene" ref={scene} onPointerMove={move} onPointerLeave={reset} aria-label="Animated, clickable shopping inspiration">
+      <div className="dw-wow-scene" ref={scene} onPointerMove={move} onPointerLeave={reset} aria-label="Explore shopping inspiration">
         <div className="dw-wow-ring dw-wow-ring-one" aria-hidden="true"/><div className="dw-wow-ring dw-wow-ring-two" aria-hidden="true"/>
         <div className="dw-wow-scene-flare" aria-hidden="true"/>
         {worlds.map((item,i)=>{
