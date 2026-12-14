@@ -7,5 +7,5 @@ export const dynamic="force-dynamic";
 export const metadata=pageMetadata("/assistant");
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const [result,params]=await Promise.all([getAssistantOffers(),searchParams]);
- return <ShoppingAssistant initialRequest={assistantInitialRequest(params)} offers={result.offers} available={result.available}/>;
+ return <ShoppingAssistant preciseEnabled={process.env.DEALWOVO_PRECISE_BUDGET_ENABLED==="true"} initialRequest={assistantInitialRequest(params)} offers={result.offers} available={result.available}/>;
 }
