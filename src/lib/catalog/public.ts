@@ -64,6 +64,25 @@ export const getAssistantOffers=cache(async function getAssistantOffers():Promis
  if(error)return {available:false,offers:[]};return {available:true,offers:(data??[]) as unknown as import("./shopping-assistant").AssistantOffer[]};
 });
 
+/** Concierge-only bounded pagination; other storefront consumers retain the small shared pool.
+ * Use the same anonymous RLS projection and fail closed on a failed page.
+ */
+export const getConciergeOffers=cache(async function getConciergeOffers():Promise<{available:boolean;offers:import("./shopping-assistant").AssistantOffer[];limited:boolean}>{
+ const client=publicSupabase();if(!client)return {available:false,offers:[],limited:false};
+ const now=new Date().toISOString(),pageSize=100,maxPages=5;
+ const offers:import("./shopping-assistant").AssistantOffer[]=[];
+ const seen=new Set<string>();
+ for(let page=0;page<maxPages;page++){
+  const {data,error}=await client.from("catalog_offers").select(selector).eq("status","approved").lte("verified_at",now).gt("expires_at",now).order("verified_at",{ascending:false}).order("id").range(page*pageSize,page*pageSize+pageSize-1);
+  if(error||!Array.isArray(data))return {available:false,offers:[],limited:false};
+  for(const row of data as unknown as import("./shopping-assistant").AssistantOffer[]){
+   if(!seen.has(row.id)){seen.add(row.id);offers.push(row);}
+  }
+  if(data.length<pageSize)return {available:true,offers,limited:false};
+ }
+ return {available:true,offers,limited:true};
+});
+
 /** Fresh anonymous RLS read for explicitly selected offer IDs, independent of latest-100 window. */
 export async function getComparisonOffers(ids:string[]):Promise<{available:boolean;offers:import("./shopping-assistant").AssistantOffer[]}>{
  if(!ids.length||ids.length>4||new Set(ids).size!==ids.length||ids.some(id=>!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)))return {available:false,offers:[]};
