@@ -36,9 +36,12 @@ export function recommendOffers(offers:readonly AssistantOffer[],plan:Extract<Pl
   if(plan.maxCents!==null&&(!validPrice||(plan.exclusive?price!>=plan.maxCents:price!>plan.maxCents)))return [];
   const title=new Set(words(o.product.title).map(token)),category=new Set(words(o.product.category.name).map(token)),description=new Set(words(o.product.description).map(token));
   if(!plan.words.every(w=>title.has(w)||category.has(w)||description.has(w)))return [];
-  const score=plan.words.reduce((n,w)=>n+(title.has(w)?5:category.has(w)?3:1),0);
+  const phrase=words(o.product.title).map(token).join(" ");
+  const exactPhrase=plan.words.length>1&&(" "+phrase+" ").includes(" "+plan.words.join(" ")+" ");
+  const score=plan.words.reduce((n,w)=>n+(title.has(w)?5:category.has(w)?3:1),0)+(exactPhrase?6:0);
   const reasons:string[]=[];
   if(plan.words.length)reasons.push("Matches your product keywords");
+  if(exactPhrase)reasons.push("Requested phrase appears in the product title");
   if(plan.category!=="all")reasons.push("In your chosen category");
   if(plan.maxCents!==null)reasons.push("Within your recorded USD budget");
   if(!reasons.length)reasons.push("Recently reviewed catalog offer");
