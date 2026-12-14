@@ -28,11 +28,24 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
    await page.getByRole("button",{name:/Find my matches/}).click();
    await page.getByRole("heading",{name:"No exact matches yet."}).waitFor();
    assert.equal(await page.locator(".dw-assistant-product").count(),0);
+   await page.goto(base+"/shop",{waitUntil:"domcontentloaded"});
+   await page.evaluate(()=>{localStorage.removeItem("dealwovo.discovery.v1");localStorage.removeItem("dealwovo.recent-discovery.v1");localStorage.removeItem("dealwovo.saved-products.v1");});
+   await page.reload();
+   const personal=page.getByRole("region",{name:"Personalized product discovery"});
+   assert.equal(await personal.count(),0);
+   await page.evaluate(()=>{localStorage.setItem("dealwovo.discovery.v1",JSON.stringify({interests:["tech"],budget:"50"}));window.dispatchEvent(new Event("dealwovo-discovery-changed"));});
+   await personal.getByRole("heading",{name:"Recommended for you."}).waitFor();
+   await personal.getByRole("heading",{name:"Fixture headphones",exact:true}).waitFor();
+   await page.evaluate(()=>{localStorage.setItem("dealwovo.discovery.v1",JSON.stringify({interests:["tech"],budget:"25"}));window.dispatchEvent(new Event("dealwovo-discovery-changed"));});
+   await personal.getByText("No current reviewed offers match your personal signals and selected price range.").waitFor();
+   await page.evaluate(()=>{localStorage.removeItem("dealwovo.discovery.v1");window.dispatchEvent(new Event("dealwovo-discovery-changed"));});
+   await personal.waitFor({state:"detached"});
    assert.deepEqual(errors,[]);
    samples.push({width,loadMs:Math.round(loadMs),matchMs:Math.round(matchMs)});
    await context.close();
   }
   console.log("CONCIERGE_500_PERFORMANCE "+JSON.stringify(samples));
   console.log("PASS 500-offer browser acceptance: late match and strict budget");
+  console.log("PASS personalized browser discovery: no signals, explicit preferences, budget and reset at four widths");
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
