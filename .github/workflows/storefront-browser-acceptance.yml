@@ -1,11 +1,15 @@
 name: Storefront browser acceptance
 on:
   push:
-    branches: [feature/intelligent-shopping-conversion]
+    branches: [feature/intelligent-shopping-conversion, feature/premium-retail-visual-acceptance, feature/shopping-intent-refinement]
     paths:
       - 'app/**'
       - 'src/**'
       - 'tests/storefront-browser-acceptance.cjs'
+      - 'tests/storefront-fixture-fetch.cjs'
+      - 'tests/storefront-populated-acceptance.cjs'
+      - 'tests/storefront-concierge-acceptance.cjs'
+      - 'tests/shopping-assistant-regression.cjs'
       - '.github/workflows/storefront-browser-acceptance.yml'
       - 'package*.json'
       - 'next.config.ts'
@@ -36,12 +40,43 @@ jobs:
       - name: Start local storefront and execute acceptance
         run: |
           set -euo pipefail
-          npm start -- --hostname 127.0.0.1 > /tmp/storefront.log 2>&1 &
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 > /tmp/storefront.log 2>&1 &
           server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
+          trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
           for i in {1..60}; do
             if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then break; fi
             sleep 1
           done
           curl --fail --silent http://127.0.0.1:3000/api/health
           node tests/storefront-browser-acceptance.cjs
+
+      - name: Run populated storefront acceptance with local synthetic transport
+        if: github.ref_name == 'feature/premium-retail-visual-acceptance' || github.ref_name == 'feature/shopping-intent-refinement'
+        run: |
+          set -euo pipefail
+          export NEXT_PUBLIC_SUPABASE_URL=https://fixture.invalid
+          export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=fixture-only-not-a-real-key
+          export NODE_OPTIONS="--require=$PWD/tests/storefront-fixture-fetch.cjs"
+          # Public Next.js environment variables are inlined at build time.
+          # Rebuild with synthetic credentials only; never use production secrets.
+          npm run build
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > /tmp/storefront-fixture.log 2>&1 &
+          server=$!
+          trap 'code=$?; kill "$server" 2>/dev/null || true; if [ "$code" -ne 0 ]; then cat /tmp/storefront-fixture.log; fi' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3001/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3001/api/health
+          env -u NODE_OPTIONS STOREFRONT_TEST_BASE=http://127.0.0.1:3001 node tests/storefront-populated-acceptance.cjs
+          if [ "$GITHUB_REF_NAME" = "feature/shopping-intent-refinement" ]; then
+            env -u NODE_OPTIONS STOREFRONT_TEST_BASE=http://127.0.0.1:3001 node tests/storefront-concierge-acceptance.cjs
+          fi
+      - name: Upload storefront screenshots
+        if: always() && github.ref_name == 'feature/premium-retail-visual-acceptance'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: storefront-visual-acceptance
+          path: artifacts/storefront-visual/
+          if-no-files-found: error
+          retention-days: 7
