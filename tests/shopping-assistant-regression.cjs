@@ -49,6 +49,18 @@ assert.equal(help("headphones","electronics","lt:3500"),"/assistant?q=headphones
 assert.equal(initial({q:"headphones",budget:"lt:3500"}).maxBudget,"34.99");
 assert.equal(initial({q:"headphones",budget:"lte:3550"}).maxBudget,"35.50");
 for(const invalid of ["lt:1","lte:0","lte:100000001","lt:abc"])assert.equal(help("headphones","all",invalid),null);
+const phrasePlan=p({...req,need:"wireless headphones",maxBudget:"50"});
+const exact=offer("exact",3000,"Wireless Headphones");
+const reversed=offer("reversed",3000,"Headphones Wireless");
+assert.deepEqual(r([reversed,exact],phrasePlan,now).map(x=>x.offer.id),["exact","reversed"]);
+assert.ok(r([exact],phrasePlan,now)[0].reasons.includes("Requested phrase appears in the product title"));
+const many=Array.from({length:499},(_,i)=>offer("other-"+i,1000,"Unrelated speaker"));
+assert.deepEqual(r([...many,exact],phrasePlan,now).map(x=>x.offer.id),["exact"]);
+assert.deepEqual(r([...many,{...exact,price_cents:5001}],phrasePlan,now),[]);
+const publicSource=fs.readFileSync("src/lib/catalog/public.ts","utf8");
+assert.ok(publicSource.includes("pageSize=100,maxPages=5"));
+assert.ok(publicSource.includes(".range(page*pageSize,page*pageSize+pageSize-1)"));
+assert.ok(publicSource.includes("if(error||!Array.isArray(data))return {available:false,offers:[],limited:false}"));
 const ui=fs.readFileSync("app/assistant/shopping-assistant.tsx","utf8");
 assert.ok(ui.includes("lowestRecordedCents"));
 assert.ok(ui.includes("Shipping and tax are not included."));
