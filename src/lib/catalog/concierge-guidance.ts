@@ -21,3 +21,11 @@ export function applyConciergeKeyword(request:Request,keyword:string):{ok:true;r
  const next={...request,need:keyword,maxBudget:cents===null?"":(cents/100).toFixed(2)};
  const plan=planShopping(next);return plan.ok?{ok:true,request:next}:plan;
 }
+
+/** Suggest an editorial goal from explicit intent phrases; never rewrite a search automatically. */
+export function suggestConciergeGoal(need:string):string|null{
+ const text=need.toLowerCase();
+ const rules:[string,RegExp][]=[["cooking",/\b(?:organize|organise|simplify|improve)\b.*\b(?:kitchen|cooking|pantry)\b/],["workspace",/\b(?:organize|organise|improve|set up)\b.*\b(?:desk|workspace|home office)\b/],["home",/\b(?:organize|organise|declutter)\b.*\b(?:home|closet|room)\b/],["travel",/\b(?:pack|packing|travel easier)\b/],["comfort",/\b(?:comfortable|cozy|cosy)\b.*\b(?:home|room)\b/],["routine",/\b(?:simplify|organize|organise)\b.*\b(?:routine|personal care)\b/]];
+ if(/\b(?:not|without|except|avoid|exclude)\b/.test(text))return null;
+ return rules.find(([,pattern])=>pattern.test(text))?.[0]??null;
+}
