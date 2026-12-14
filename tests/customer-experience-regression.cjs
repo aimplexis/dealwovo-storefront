@@ -156,6 +156,19 @@ assert.deepEqual(personalizedOffers([savedProduct,related],prefs.emptyPreference
 assert.ok(personalizedOffers([savedProduct,related],prefs.emptyPreferences(),{enabled:true,items:[entry("headphones")]},[],now).some(x=>x.offer.product.slug==="keyboard"));
 assert.deepEqual(personalizedOffers([savedProduct],choices,off,[],NaN),[]);
 assert.equal(personalizedOffers([savedProduct,{...savedProduct,id:id(900)}],choices,off,[],now).length,1);
+const personalDrop={offerId:related.id,currentCents:2400,currentVerifiedAt:related.verified_at,previousCents:3000,previousVerifiedAt:new Date(now-86400000).toISOString()};
+const ranked=personalizedOffers(personalRows,choices,off,[],now,5,[personalDrop],true);
+assert.equal(ranked[0].offer.id,related.id);
+assert.equal(ranked[0].drop.previousCents,3000);
+for(const evidence of [[personalDrop,personalDrop],[{...personalDrop,currentCents:1}],[{...personalDrop,offerId:"wrong"}]]){
+ assert.ok(personalizedOffers(personalRows,choices,off,[],now,5,evidence,true).every(x=>!x.drop));
+}
+assert.ok(personalizedOffers(personalRows,choices,off,[],now,5,[personalDrop],false).every(x=>!x.drop));
+assert.deepEqual(personalizedOffers(personalRows,prefs.emptyPreferences(),off,[],now,5,[personalDrop],true),[]);
+const homeEssential=personalOffer(6,"storage","home",2000);
+const homeRows=personalizedOffers([homeEssential],{interests:["home"],budget:"25"},off,[],now);
+assert.ok(homeRows[0].reasons.includes("Everyday essentials department"));
+console.log("PASS personalized merchandising: relevance gate, verified price evidence, duplicate evidence rejection, everyday departments");
 console.log("PASS local personalization: explicit interests, budget, saved targets, recent consent, related categories and expiry");
 console.log("PASS customer experience: opt-in history, expiry, bounds, safe slugs, preference validation, guidance, price evidence, English declaration and route anchors");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
