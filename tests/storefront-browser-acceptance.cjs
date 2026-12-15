@@ -31,6 +31,20 @@ async function capture(page,width,area){
    const hero=page.getByRole("region",{name:"Discover Dealwovo shopping categories"});
    assert.equal(await hero.getByRole("link",{name:"Shop by product or budget"}).getAttribute("href"),"/shop#catalog-search");
    assert.equal(await hero.getByRole("link",{name:"Help me choose"}).getAttribute("href"),"/assistant");
+   const tabs=hero.getByRole("group",{name:"Choose a discovery category"});
+   const featured=hero.locator(".dw-wow-scene-card-front");
+   assert.equal(await tabs.getByRole("button",{name:"Tech"}).getAttribute("aria-pressed"),"true");
+   assert.equal(await featured.getAttribute("href"),"/trending");
+   await tabs.getByRole("button",{name:"Gifts"}).click();
+   assert.equal(await tabs.getByRole("button",{name:"Gifts"}).getAttribute("aria-pressed"),"true");
+   assert.equal(await featured.getAttribute("href"),"/gifts");
+   assert.equal(await featured.locator("img").evaluate(e=>getComputedStyle(e).animationName),"none");
+   assert.equal(await hero.getByRole("button",{name:"Reduced motion"}).isDisabled(),true);
+   await capture(page,width,"homepage-gift-slide");
+   await tabs.getByRole("button",{name:"Living"}).click();
+   assert.equal(await featured.getAttribute("href"),"/essentials");
+   await tabs.getByRole("button",{name:"Tech"}).click();
+   assert.equal(await featured.getAttribute("href"),"/trending");
    const destinations=[
     [hero,"Explore Gifts:","/gifts"],
     [page.getByRole("region",{name:"Today's Deals"}),"Explore deals","/deals"],
@@ -76,5 +90,20 @@ async function capture(page,width,area){
    assert.deepEqual(errors,[],"Unhandled browser errors at "+width);
    await context.close();
   }
+  const motionContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:"no-preference"});
+  const motionPage=await motionContext.newPage();
+  await motionPage.goto(base+"/");
+  const motionHero=motionPage.getByRole("region",{name:"Discover Dealwovo shopping categories"});
+  const play=motionHero.getByRole("button",{name:"Play slides"});
+  assert.equal(await play.isEnabled(),true);
+  await play.click();
+  const pause=motionHero.getByRole("button",{name:"Pause slides"});
+  await pause.waitFor();
+  await motionPage.locator(".dw-wow-scene-card-front[href='/gifts']").waitFor({timeout:10000});
+  await pause.click();
+  await play.waitFor();
+  await motionHero.getByRole("button",{name:"Living",exact:true}).click();
+  assert.equal(await motionHero.locator(".dw-wow-scene-card-front").getAttribute("href"),"/essentials");
+  await motionContext.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -225,3 +225,59 @@
 .dw-home-classic .dw21-catalog .dw-wow-section-heading p{color:var(--retail-muted)}
 @media(max-width:900px){.dw-home-classic .dw-wow-hero-main{grid-template-columns:minmax(0,1fr);gap:14px}.dw-home-classic .dw-wow-scene{height:clamp(280px,52vw,400px)}}
 @media(max-width:570px){.dw-home-classic .dw-wow-hero{padding-top:12px}.dw-home-classic .dw-wow-copy h1{font-size:clamp(32px,8.6vw,48px)}.dw-home-classic .dw-wow-scene{height:auto;grid-template-rows:clamp(180px,52vw,230px) 155px}.dw-home-classic .dw-wow-controls{gap:8px}.dw-home-classic .dw-wow-actions>a{min-width:0;white-space:normal}}
+
+
+/* Cinematic editorial slides: a full-width lead image above two accessible previews.
+   The existing category tabs and optional playback control remain the only slide controls. */
+.dw2-home.dw-home-classic .dw-wow-hero{
+ background:radial-gradient(ellipse at 75% 10%,#303044 0%,#151625 57%,#151625 100%);
+ padding-block:clamp(22px,3vw,44px) 0
+}
+.dw2-home.dw-home-classic .dw-wow-hero-main{gap:clamp(22px,4vw,62px);grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+.dw2-home.dw-home-classic .dw-wow-copy h1{font-size:clamp(36px,4.6vw,72px);letter-spacing:-.055em;line-height:1.04}
+.dw2-home.dw-home-classic .dw-wow-overline{white-space:normal;line-height:1.5}
+.dw2-home.dw-home-classic .dw-wow-scene{
+ height:clamp(350px,39vw,520px);min-height:0;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:minmax(0,1fr) 112px;gap:10px
+}
+.dw2-home.dw-home-classic .dw-wow-scene-card{border-radius:16px;box-shadow:none;will-change:auto}
+.dw2-home.dw-home-classic .dw-wow-scene-card-front{grid-column:1/-1;grid-row:1;border-radius:22px}
+.dw2-home.dw-home-classic .dw-wow-scene-card-right{grid-column:1;grid-row:2}
+.dw2-home.dw-home-classic .dw-wow-scene-card-left{grid-column:2;grid-row:2}
+.dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-card-meta{left:clamp(16px,3vw,30px);bottom:clamp(16px,3vw,30px);right:24px;gap:7px}
+.dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-card-meta strong{font-size:clamp(26px,3vw,46px);letter-spacing:-.045em}
+.dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-card-meta>span{font-size:14px}
+.dw2-home.dw-home-classic .dw-wow-scene-card:not(.dw-wow-scene-card-front) .dw-wow-scene-card-meta{bottom:11px;left:13px;right:13px}
+.dw2-home.dw-home-classic .dw-wow-scene-card:not(.dw-wow-scene-card-front) .dw-wow-scene-card-meta small{display:none}
+.dw2-home.dw-home-classic .dw-wow-scene-card:not(.dw-wow-scene-card-front) .dw-wow-scene-card-meta strong{font-size:clamp(14px,1.4vw,19px)}
+.dw2-home.dw-home-classic .dw-wow-scene-card:not(.dw-wow-scene-card-front) .dw-wow-scene-card-meta>span{font-size:11px}
+.dw2-home.dw-home-classic .dw-wow-controls{padding-block:16px 24px;align-items:center}
+.dw2-home.dw-home-classic .dw-wow-tabs{gap:8px}
+.dw2-home.dw-home-classic .dw-wow-tab{border-radius:999px;min-width:92px;justify-content:center}
+.dw2-home.dw-home-classic .dw-wow-tab-icon{font-size:10px;margin-left:3px}
+.dw2-home.dw-home-classic .dw-wow-pause{border-radius:999px;color:#f7f7fa}
+.dw2-home.dw-home-classic .dw-wow-pause:disabled{cursor:default;opacity:.75}
+.dw2-home.dw-home-classic .dw-wow-ping{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes dw-editorial-slide{from{opacity:.72;translate:14px 0;scale:1.045}to{opacity:1;translate:0 0;scale:1}}
+ @keyframes dw-editorial-caption{from{opacity:.75;translate:0 8px}to{opacity:1;translate:0 0}}
+ .dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-photo{animation:dw-editorial-slide .55s cubic-bezier(.2,.7,.2,1)}
+ .dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-card-meta{animation:dw-editorial-caption .45s cubic-bezier(.2,.7,.2,1)}
+}
+@media(max-width:900px){
+ .dw2-home.dw-home-classic .dw-wow-hero-main{grid-template-columns:minmax(0,1fr);gap:18px}
+ .dw2-home.dw-home-classic .dw-wow-scene{height:clamp(340px,58vw,480px)}
+}
+@media(max-width:570px){
+ .dw2-home.dw-home-classic .dw-wow-copy h1{font-size:clamp(34px,9vw,48px)}
+ .dw2-home.dw-home-classic .dw-wow-scene{height:auto;grid-template-rows:clamp(220px,65vw,330px) 116px;gap:8px}
+ .dw2-home.dw-home-classic .dw-wow-scene-card-front{border-radius:16px}
+ .dw2-home.dw-home-classic .dw-wow-scene-card-front .dw-wow-scene-card-meta>span{font-size:12px}
+ .dw2-home.dw-home-classic .dw-wow-scene-card:not(.dw-wow-scene-card-front) .dw-wow-scene-card-meta{left:10px;right:10px;bottom:10px}
+ .dw2-home.dw-home-classic .dw-wow-tab{min-width:0;width:100%}
+ .dw2-home.dw-home-classic .dw-wow-controls{padding-block:12px 18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dw2-home.dw-home-classic .dw-wow-scene-photo,.dw2-home.dw-home-classic .dw-wow-scene-card-meta{animation:none!important;translate:none!important;scale:1!important}
+}

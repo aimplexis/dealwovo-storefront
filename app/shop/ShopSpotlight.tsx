@@ -10,19 +10,19 @@ type Discovery = {
 };
 const worlds: Discovery[] = [
   {
-    name: "THE TECH EDIT", short: "Tech", eyebrow: "01 / NEW POSSIBILITIES",
+    name: "THE TECH EDIT", short: "Tech", eyebrow: "NEW POSSIBILITIES",
     description: "Small upgrades. Big inspiration.", href: "/trending",
     image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1800&q=90",
     alt: "Black headphones on a bold golden yellow background", theme: "lime"
   },
   {
-    name: "THE GIFT EDIT", short: "Gifts", eyebrow: "02 / MORE THOUGHTFUL",
+    name: "THE GIFT EDIT", short: "Gifts", eyebrow: "MORE THOUGHTFUL",
     description: "Something they'll actually remember.", href: "/gifts",
     image: "https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=1800&q=90",
     alt: "Thoughtfully wrapped presents for special occasions", theme: "pink"
   },
   {
-    name: "THE EVERYDAY EDIT", short: "Living", eyebrow: "03 / A LITTLE BETTER",
+    name: "THE EVERYDAY EDIT", short: "Living", eyebrow: "A LITTLE BETTER",
     description: "Make ordinary moments feel extraordinary.", href: "/essentials",
     image: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1800&q=90",
     alt: "Modern welcoming home kitchen interior", theme: "lavender"
@@ -94,7 +94,7 @@ export default function ShopSpotlight() {
         </div>
         <div className="dw-wow-social-proof"><span className="dw-wow-spark" aria-hidden="true">✳</span><div><strong>SHOP WITH CONFIDENCE.</strong><small>Reviewed offers and clear retailer destinations when available.</small></div></div>
       </div>
-      <div className="dw-wow-scene" ref={scene} onPointerMove={move} onPointerLeave={reset} aria-label="Animated, clickable shopping inspiration">
+      <div className="dw-wow-scene" ref={scene} onPointerMove={move} onPointerLeave={reset} aria-label="Shopping inspiration slides">
         <div className="dw-wow-ring dw-wow-ring-one" aria-hidden="true"/><div className="dw-wow-ring dw-wow-ring-two" aria-hidden="true"/>
         <div className="dw-wow-scene-flare" aria-hidden="true"/>
         {worlds.map((item,i)=>{
@@ -110,7 +110,7 @@ export default function ShopSpotlight() {
             onFocus={()=>setFocused(true)}
             onBlur={()=>setFocused(false)}
           >
-            <Image src={item.image} alt={item.alt} fill quality={75} sizes="(max-width: 640px) 76vw, (max-width: 950px) 360px, 440px" priority={i===0} loading={i===0?undefined:"lazy"} className="dw-wow-scene-photo"/>
+            <Image src={item.image} alt={item.alt} fill quality={75} sizes="(max-width: 640px) 90vw, (max-width: 950px) 80vw, 660px" priority={i===0} loading={i===0?undefined:"lazy"} className="dw-wow-scene-photo"/>
             <span className="dw-wow-photo-gradient" aria-hidden="true"/>
             <span className="dw-wow-scene-card-meta"><small>{item.eyebrow}</small><strong>{item.name}</strong><span>{item.description}</span></span>
             <span className="dw-wow-scene-arrow" aria-hidden="true">↗</span>
@@ -124,13 +124,13 @@ export default function ShopSpotlight() {
     </div>
     <div className="wrap dw-wow-controls">
       <div className="dw-wow-tabs" role="group" aria-label="Choose a discovery category">
-        <span className="dw2-sr-only" role="status" aria-live="polite">Featured category: {worlds[active].short}</span>
+        <span className="dw2-sr-only" role="status" aria-live={paused?"polite":"off"}>Featured category: {worlds[active].short}</span>
         {worlds.map((item,i)=><button type="button" key={item.name} aria-pressed={i===active} onClick={()=>pick(i)} className={"dw-wow-tab"+(i===active?" is-active":"")}>
-          <span className="dw-wow-tab-num">0{i+1}</span> {item.short}<span className="dw-wow-tab-icon" aria-hidden="true">{i===active?"↗":"+"}</span>
+          {item.short}<span className="dw-wow-tab-icon" aria-hidden="true">{i===active?"●":"○"}</span>
         </button>)}
       </div>
-      <button type="button" className="dw-wow-pause" aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>
-        <span aria-hidden="true">{paused?"▶":"Ⅱ"}</span>{paused?" Resume motion":" Pause motion"}
+      <button type="button" className="dw-wow-pause" disabled={reduced} onClick={()=>setPaused(v=>!v)}>
+        <span aria-hidden="true">{paused?"▶":"Ⅱ"}</span>{reduced?" Reduced motion":paused?" Play slides":" Pause slides"}
       </button>
     </div>
     <div className="dw-wow-ticker" aria-hidden="true"><div className="dw-wow-ticker-run">
