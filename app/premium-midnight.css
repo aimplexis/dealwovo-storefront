@@ -412,3 +412,10 @@ main.dw2-shop,main.dw2-editorial,main.dw2-gifts,main.dw-assistant,main.dw-compar
  .dw2-header .dw2-mobile-nav a{font-size:15px}
  .dw-assistant .dw-assistant-body,.dw-compare-page .dw-compare-body,.dw-wishlist .dw-wishlist-body{padding-block:16px 28px}
 }
+
+/* Keep the mobile catalog filters legible and results close to search. */
+@media(max-width:570px){
+ .dw2-shop .dw-full-search select{padding-inline:10px 20px;font-size:15px}
+ .dw2-shop .dw-full-search input[name="retailer"]{font-size:15px;padding-inline:8px}
+ .dw2-shop .dw-wow-catalog{padding-top:14px}
+}
