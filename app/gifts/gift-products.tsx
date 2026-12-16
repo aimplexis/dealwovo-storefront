@@ -10,7 +10,7 @@ export default function GiftProducts({offers,available,selections}:{offers:Assis
  const [now,setNow]=useState(()=>Date.now()),compare=useCompareSelection();
  useEffect(()=>{const update=()=>setNow(Date.now());const id=window.setInterval(update,30000);window.addEventListener("focus",update);return()=>{window.clearInterval(id);window.removeEventListener("focus",update)};},[]);
  const matches=useMemo(()=>recommendGifts(offers,selections,now),[offers,selections,now]);
- return <section className="dw-gift-products" aria-label="Personalized gift product recommendations"><span className="dw2-eyebrow">02 / SHOPPABLE GIFT IDEAS</span><h2>Gifts worth <em>giving.</em></h2><p>Explore reviewed retailer products matched to your selected interest and recorded budget. Recipient and occasion language in catalog descriptions helps prioritize ideas, not guarantee suitability.</p>
+ return <section className="dw-gift-products" aria-label="Personalized gift product recommendations"><h2>Matching products</h2><p>Explore reviewed retailer products matched to your selected interest and recorded budget. Recipient and occasion language in catalog descriptions helps prioritize ideas, not guarantee suitability.</p>
  {!available?<p role="alert" className="dw-gift-product-empty">The product catalog is temporarily unavailable. Editorial inspiration is still available below.</p>:<>
  <p role="status">{matches.length} {matches.length===1?"matching product":"matching products"} in the loaded catalog. {matches.length>12?"Showing the first 12.":""}</p>
  {(matches.length>0||compare.ids.length>0)&&<CompareBar ids={compare.ids} clear={compare.clear}/>}

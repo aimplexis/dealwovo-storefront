@@ -30,6 +30,34 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
     assert.ok(overflow<=2,area+" overflow at "+width);
     await page.screenshot({path:path.join(dir,width+"-"+area+".png"),fullPage:true,animations:"disabled",timeout:30000});
    }
+   // Actual shopping journey: compare, save, price target, and assistant recommendation.
+   await page.goto(base+"/shop");
+   const catalog=page.locator("#verified-offers");
+   await catalog.getByRole("button",{name:"Save product: Fixture headphones"}).first().click();
+   const checks=catalog.getByRole("checkbox",{name:/Compare offer: Fixture headphones/});
+   await checks.first().check();
+   await catalog.getByRole("checkbox",{name:/Compare offer: Fixture headphones/}).first().check();
+   await catalog.getByRole("link",{name:"Compare 2 offers"}).click();
+   await page.waitForURL("**/compare?*");
+   await page.getByRole("table").waitFor();
+   assert.equal(await page.getByRole("columnheader").count(),3);
+   await page.screenshot({path:path.join(dir,width+"-populated-compare.png"),fullPage:true,animations:"disabled"});
+   await page.goto(base+"/wishlist");
+   await page.locator(".dw-wishlist-offers").waitFor();
+   await page.getByLabel("Target price (USD)").fill("35");
+   await page.getByRole("button",{name:"Set target"}).click();
+   await page.getByText("Recorded price meets your target.",{exact:true}).waitFor();
+   await page.screenshot({path:path.join(dir,width+"-populated-wishlist.png"),fullPage:true,animations:"disabled"});
+   await page.goto(base+"/assistant");
+   await page.getByLabel("Describe the product or idea").fill("headphones");
+   await page.getByRole("button",{name:"Find my matches"}).click();
+   await page.locator(".dw-assistant-product").first().waitFor();
+   await page.screenshot({path:path.join(dir,width+"-populated-assistant.png"),fullPage:true,animations:"disabled"});
+   await page.goto(base+"/gifts");
+   await page.locator("#dw2-field-interest").selectOption("tech");
+   await page.locator("#dw2-field-budget").selectOption("under50");
+   await page.locator(".dw-gift-product-card").first().waitFor();
+   await page.screenshot({path:path.join(dir,width+"-populated-gifts.png"),fullPage:true,animations:"disabled"});
    assert.deepEqual(errors,[]);
    await context.close();
   }

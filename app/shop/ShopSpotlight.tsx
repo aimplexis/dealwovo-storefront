@@ -85,14 +85,14 @@ export default function ShopSpotlight() {
     <div className="dw-wow-orb dw-wow-orb-two" aria-hidden="true"/>
     <div className="wrap dw-wow-hero-main">
       <div className="dw-wow-copy">
-        <div className="dw-wow-overline"><span className="dw-wow-ping"/> THOUGHTFUL SHOPPING STARTS HERE <span className="dw-wow-rule"/></div>
+
         <h1>GOOD FINDS.<br/><span className="dw-wow-headline-pop">GREAT FEELINGS<span className="dw-wow-period">.</span></span></h1>
-        <p className="dw-wow-lead">Discover great products for everyday life and every occasion. Explore better value, compare prices and shop confidently with Dealwovo.</p>
+        <p className="dw-wow-lead">Discover everyday essentials, thoughtful gifts and useful finds. Compare reviewed offers before you shop.</p>
         <div className="dw-wow-actions">
           <Link className="dw-wow-primary" href="/shop#catalog-search">Shop by product or budget <span aria-hidden="true">↗</span></Link>
           <Link className="dw-wow-secondary" href="/assistant">Help me choose <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="dw-wow-social-proof"><span className="dw-wow-spark" aria-hidden="true">✳</span><div><strong>SHOP WITH CONFIDENCE.</strong><small>Reviewed offers and clear retailer destinations when available.</small></div></div>
+
       </div>
       <div className="dw-wow-scene" ref={scene} onPointerMove={move} onPointerLeave={reset} aria-label="Shopping inspiration slides">
         <div className="dw-wow-ring dw-wow-ring-one" aria-hidden="true"/><div className="dw-wow-ring dw-wow-ring-two" aria-hidden="true"/>
@@ -110,7 +110,7 @@ export default function ShopSpotlight() {
             onFocus={()=>setFocused(true)}
             onBlur={()=>setFocused(false)}
           >
-            <Image src={item.image} alt={item.alt} fill quality={75} sizes="(max-width: 640px) 90vw, (max-width: 950px) 80vw, 660px" priority={i===0} loading={i===0?undefined:"lazy"} className="dw-wow-scene-photo"/>
+            <Image src={item.image} alt={item.alt} fill quality={75} sizes={offset===0?"(max-width: 640px) 90vw, (max-width: 950px) 80vw, 660px":"(max-width: 950px) 45vw, 330px"} priority={i===0} loading={i===0?undefined:"eager"} className="dw-wow-scene-photo"/>
             <span className="dw-wow-photo-gradient" aria-hidden="true"/>
             <span className="dw-wow-scene-card-meta"><small>{item.eyebrow}</small><strong>{item.name}</strong><span>{item.description}</span></span>
             <span className="dw-wow-scene-arrow" aria-hidden="true">↗</span>

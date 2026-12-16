@@ -34,7 +34,6 @@ export default async function ProductDetail({params}:{params:Promise<{slug:strin
    <section className="wrap dw-product-content">
     <div className="dw-product-visual">{product.image_url?<img src={product.image_url} alt={product.title} fetchPriority="high" decoding="async" referrerPolicy="no-referrer"/>:<div className="dw-product-no-image" aria-label="Product image not available">✳</div>}</div>
     <div className="dw-product-information">
-     <span className="dw-product-kicker">✳ VERIFIED RETAILER DISCOVERY</span>
      <h1>{product.title}</h1><p>{product.description||"Explore this product through approved retail partners."}</p>
      <section className="dw-product-buybox" aria-label="Featured retailer offer">
       <span className="dw-product-kicker">REVIEWED RETAILER OFFER</span>
@@ -46,7 +45,7 @@ export default async function ProductDetail({params}:{params:Promise<{slug:strin
       <div className="dw-product-buybox-actions"><SaveProduct id={product.id} title={product.title}/><a href="#retailer-offers">View retailer offers ↓</a></div>
      </section>
      <div className="dw-product-offers" id="retailer-offers">
-      <h2>Shop this product</h2>{ordered.length>1&&<p><Link href={comparisonHref(ordered.slice(0,4).map(o=>o.id))}>Compare {Math.min(4,ordered.length)} retailer offers ↗</Link></p>}
+      <h2>Retailer offers</h2>{ordered.length>1&&<p><Link href={comparisonHref(ordered.slice(0,4).map(o=>o.id))}>Compare {Math.min(4,ordered.length)} retailer offers ↗</Link></p>}
       <p className="dw-product-note">Each offer is checked for validity and expiry. The retailer handles checkout, payment, delivery, returns and order support. Confirm final price, stock and retailer terms before buying.</p>
       <p className="dw-product-disclosure">Dealwovo may earn a commission from qualifying purchases. <Link href="/affiliate-disclosure">How affiliate links work</Link>.</p>
       {ordered.map(offer=>{const drop=dropFor(offer);return <article className="dw-product-offer" key={offer.id}>

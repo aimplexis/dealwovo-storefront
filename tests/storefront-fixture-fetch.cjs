@@ -14,6 +14,7 @@ globalThis.fetch=async function(input,init){
  if(route==="rpc/search_public_catalog")return reply({offers,hasMore:false});
  if(route==="catalog_products"){
   if(url.searchParams.get("slug")==="eq."+product.slug)return reply(product);
+  if(url.searchParams.get("id")?.includes(product.id))return reply([{...product,offers:offers.map(({product:_,...offer})=>offer)}]);
   return reply([]);
  }
  if(route==="catalog_offers"){

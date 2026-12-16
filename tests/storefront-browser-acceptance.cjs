@@ -22,6 +22,12 @@ async function capture(page,width,area){
     await page.locator("main").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"),"en-US");
     assert.equal(await page.locator("main").count(),1,route+" main landmark");
+    assert.equal(await page.locator("main h1").count(),1,route+" primary title");
+    const titles={"/shop":"Shop all products","/gifts":"Gift Finder","/assistant":"Shopping Assistant","/compare":"Compare offers","/wishlist":"Saved products","/deals":"Today's Deals"};
+    if(titles[route])assert.equal(await page.locator("main h1").innerText(),titles[route]);
+    if(route==="/shop"){assert.equal(await page.locator("#catalog-search").count(),1);assert.equal(await page.locator(".dw2-shop-hero").count(),0);}
+    if(route==="/assistant")assert.equal(await page.locator(".dw-assistant-art").count(),0);
+
     const metrics=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,domContentLoadedMs:Math.round(performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd)}));
     console.log(JSON.stringify({width,route,...metrics}));
     assert.ok(metrics.scrollWidth<=metrics.width+2,route+" horizontal overflow at "+width);
@@ -58,12 +64,17 @@ async function capture(page,width,area){
     await link.focus();
     assert.equal(await link.evaluate(e=>document.activeElement===e),true);
    }
-   if(width>960)await capture(page,width,"navigation-desktop");
+   if(width>960){
+    assert.equal(await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link").count(),3);
+    await capture(page,width,"navigation-desktop");
+   }
    const skip=page.getByRole("link",{name:"Skip to content"});
    await skip.focus();assert.equal(await skip.evaluate(e=>document.activeElement===e),true);
    if(width<=960){
     const menu=page.locator(".dw2-menu-toggle");
     await menu.click();assert.equal(await menu.getAttribute("aria-expanded"),"true");
+    assert.equal(await page.getByRole("navigation",{name:"Mobile navigation"}).getByRole("link").count(),3);
+
     await capture(page,width,"navigation-open");
     await page.keyboard.press("Escape");
     assert.equal(await menu.getAttribute("aria-expanded"),"false");

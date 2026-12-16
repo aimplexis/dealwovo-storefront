@@ -112,6 +112,11 @@ assert.ok(layout.includes('href="#main-content"'));
 const featured=fs.readFileSync("app/shop/FeaturedFinds.tsx","utf8");
 assert.ok(shop.includes("<FeaturedFinds offers={featured.offers} available={featured.available} initialNow={initialNow} changes={featuredHistory.changes} priceHistoryAvailable={featuredHistory.available}/>"));
 assert.ok(!shop.includes("photo-1608248543803-ba4f8c70ae0b"));
+assert.ok(shop.indexOf('id="catalog-search"')<shop.indexOf("<FeaturedFinds"));
+assert.ok(!shop.includes('className="wrap dw2-shop-hero"'));
+assert.ok(header.includes('const moreLinks='));
+assert.ok(deals.includes('<summary>Seasonal shopping ideas</summary>'));
+
 assert.ok(featured.includes("available?discoveryOffers(offers,now,5):[]"));
 assert.ok(featured.includes("Not a sales or popularity ranking"));
 assert.ok(featured.includes('href={"/product/"+o.product.slug}'));
