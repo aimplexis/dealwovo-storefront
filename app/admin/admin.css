@@ -85,3 +85,6 @@
 
 /* Private workspace: one compact identity instead of customer shopping navigation and footer. */
 .dw-admin-masthead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,48px);background:#151625;color:#f7f7fa;border-bottom:1px solid #414253;min-height:68px}.dw-admin-masthead>span{font-size:13px;color:#c6c6d4;font-weight:700}.dw-admin-masthead .dw2-logo{font-size:32px;line-height:1.1}.dw-admin-masthead a:focus-visible{outline:3px solid #d7c8ff;outline-offset:4px}
+
+/* Consistent shared admin surfaces; preserve semantic warnings and status colors. */
+.dw-admin{background:#151625;color:#f7f7fa}.dw-admin .dw-admin-kicker,.dw-admin .dw-admin-actions>a,.dw-admin .dw-admin-home{color:#d7c8ff}.dw-admin .dw-admin-panel{background:#222330;border-color:#414253}.dw-admin .dw-admin-stats>div{background:#29223b;border-color:#414253}.dw-admin .dw-admin-stats span{color:#d7c8ff}.dw-admin button:not(.dw-admin-secondary){background:#7350ce;color:#fff}.dw-admin input:not([type=checkbox]),.dw-admin textarea,.dw-admin select{background:#29223b;border-color:#655589}.dw-admin :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#d7c8ff}.dw-admin-login-form{max-width:100%}

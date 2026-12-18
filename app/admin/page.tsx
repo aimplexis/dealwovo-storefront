@@ -6,7 +6,7 @@ import {signOutAction,createCategoryAction,createMerchantAction,createProductAct
 import "./admin.css";
 import OwnerCommandCenter from "./OwnerCommandCenter";
 export const dynamic="force-dynamic";
-export const metadata={title:"Dealwovo Catalog Administration",robots:{index:false,follow:false}};
+export const metadata={title:"Command Center",robots:{index:false,follow:false}};
 type Category={id:string;slug:string;name:string;status:string};
 type Merchant={id:string;name:string;website_url:string|null;status:string};
 type Product={id:string;title:string;slug:string;description:string;image_url:string|null;category_id:string;status:string};
