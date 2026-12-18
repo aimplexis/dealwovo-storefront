@@ -10,7 +10,7 @@ export function parseAmazonProduct(value:string,trackingId:string):Parsed{
   if(u.protocol!=="https:"||u.username||u.password||u.port)return {ok:false,reason:"invalid"};
   if(["amzn.to","a.co"].includes(u.hostname))return {ok:false,reason:"short"};
   if(!["amazon.com","www.amazon.com"].includes(u.hostname))return {ok:false,reason:"invalid"};
-  const match=u.pathname.match(/^\/(?:[^/]+\/)?dp\/([A-Za-z0-9]{10})(?:\/ref=[^/]+)?\/?$/)||u.pathname.match(/^\/gp\/product\/([A-Za-z0-9]{10})(?:\/ref=[^/]+)?\/?$/);
+  const match=u.pathname.match(/^\/(?:[^/]+\/)?dp\/([A-Za-z0-9]{10})(?:\/ref=[^/]+)?\/?$/)||u.pathname.match(/^\/gp\/(?:product|aw\/d)\/([A-Za-z0-9]{10})(?:\/ref=[^/]+)?\/?$/);
   if(!match)return {ok:false,reason:"invalid"};
   const tags=u.searchParams.getAll("tag");
   if(tags.length>1||(tags.length===1&&tags[0]!==trackingId))return {ok:false,reason:"tag"};

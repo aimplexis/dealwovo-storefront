@@ -42,7 +42,7 @@ export default function ShoppingAssistant({offers,available,initialRequest}:{off
      {matches.length>8&&<p className="dw-assistant-note">Showing the first 8 of {matches.length} matches. Refine your search to narrow the selection.</p>}
     </>}
     <details className="dw-assistant-guide dw-simple-details"><summary>Other shopping resources</summary><p>{request.purpose==="gift"?"Explore our editorial Gift Finder by recipient, occasion and interest. These are inspiration guides, not claims of matching inventory.":"Explore thoughtful shopping guides or browse the verified catalog independently."}</p><div><Link href="/gifts">Gift Finder ↗</Link><Link href="/lifestyle">Shop by Lifestyle ↗</Link><Link href="/solutions">Shop by Problem ↗</Link><Link href="/guides">Buying guides ↗</Link><Link href="/wishlist">Saved products ↗</Link><Link href="/deals">Today’s Deals ↗</Link><Link href="/shop#verified-offers">Browse catalog ↗</Link></div></details>
-    <p className="dw-assistant-note">Search covers the latest 100 eligible general catalog offers at most. Separate Amazon editorial links are not included. Ranking is keyword relevance and review recency, not popularity, quality or commission. No real-time stock check. Some retailer links may earn Dealwovo a commission. <Link href="/affiliate-disclosure">Affiliate disclosure</Link>.</p>
+    <p className="dw-assistant-note">Search covers the latest 500 eligible general catalog offers at most. Separate Amazon editorial links are not included. Ranking is keyword relevance and review recency, not popularity, quality or commission. No real-time stock check. Some retailer links may earn Dealwovo a commission. <Link href="/affiliate-disclosure">Affiliate disclosure</Link>.</p>
    </div>
   </section>
  </main>;

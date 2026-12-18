@@ -43,7 +43,12 @@ assert.deepEqual(r(rows,plan,NaN),[]);
 assert.equal(r([a,{...h,price_cents:5000}],plan,now)[0].alternatives.length,0);
 assert.equal(r([a,{...h,expires_at:new Date(now).toISOString()}],plan,now)[0].alternatives.length,0);
 assert.equal(r([a,{...h,currency:"EUR"}],plan,now)[0].alternatives.length,0);
+const scaled=Array.from({length:500},(_,i)=>offer("fixture-"+i,4999,i===499?"Wireless Headphones":"Kitchen Organizer"));
+assert.deepEqual(r(scaled,plan,now).map(x=>x.offer.id),["fixture-499"]);
+assert.equal(r(scaled.slice(0,100),plan,now).length,0);
 const ui=fs.readFileSync("app/assistant/shopping-assistant.tsx","utf8");
+assert.ok(ui.includes("latest 500 eligible general catalog offers"));
+assert.ok(fs.readFileSync("app/assistant/page.tsx","utf8").includes("getAssistantOffers(500)"));
 assert.ok(ui.includes("lowestRecordedCents"));
 assert.ok(ui.includes("Shipping and tax are not included."));
 assert.ok(ui.includes("router.refresh()"));
@@ -51,3 +56,20 @@ assert.ok(ui.includes("<CompareToggle id={a.id}"));
 console.log("PASS concierge comparison: matching product alternatives, price evidence, strict budget and expiry");
 console.log("PASS shopping assistant: natural-language upper bounds, exact keyword matches, no budget widening, expiry, deduplication and no-match handling");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
+
+// Exercise the actual server read with a synthetic Supabase chain, never a live database.
+(async()=>{
+ const ts=require("typescript"),vm=require("node:vm");
+ const source=fs.readFileSync("src/lib/catalog/public.ts","utf8");
+ const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ let calls=[],fail=false,offline=false;
+ const fixtures=Array.from({length:500},(_,i)=>({id:"synthetic-"+i}));
+ const chain={select(v){calls.push(["select",v]);return this;},eq(...v){calls.push(["eq",...v]);return this;},lte(...v){calls.push(["lte",...v]);return this;},gt(...v){calls.push(["gt",...v]);return this;},order(...v){calls.push(["order",...v]);return this;},limit(n){calls.push(["limit",n]);return Promise.resolve(fail?{error:{code:"fixture-error"}}:{data:fixtures.slice(0,n),error:null});}};
+ const mod={exports:{}};
+ vm.runInNewContext(js,{exports:mod.exports,require:(name)=>{if(name==="server-only")return {};if(name==="react")return {cache:f=>f};if(name==="../supabase/public")return {publicSupabase:()=>offline?null:{from(name){calls.push(["from",name]);return chain;}}};if(name==="./feed-csv")return {};throw Error("Unexpected import "+name);},console});
+ const check=async(n,expected)=>{calls=[];const result=await mod.exports.getAssistantOffers(n);assert.equal(result.available,true);assert.equal(result.offers.length,expected);assert.ok(calls.some(c=>c[0]==="eq"&&c[1]==="status"&&c[2]==="approved"));assert.ok(calls.some(c=>c[0]==="lte"&&c[1]==="verified_at"));assert.ok(calls.some(c=>c[0]==="gt"&&c[1]==="expires_at"));assert.ok(calls.some(c=>c[0]==="order"&&c[1]==="id"));assert.ok(!calls.find(c=>c[0]==="select")[1].includes("affiliate_url"));};
+ await check(undefined,100);await check(500,500);await check(2000,500);
+ fail=true;let result=await mod.exports.getAssistantOffers(500);assert.equal(result.available,false);assert.equal(result.offers.length,0);
+ offline=true;result=await mod.exports.getAssistantOffers(500);assert.equal(result.available,false);assert.equal(result.offers.length,0);
+ console.log("PASS bounded concierge inventory: 100 default, 500 explicit maximum, safe projection, approved/current filters and fail-closed read");
+})().catch(e=>{console.error(e);process.exitCode=1;});

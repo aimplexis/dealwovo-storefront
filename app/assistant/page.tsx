@@ -6,6 +6,6 @@ import "./assistant.css";
 export const dynamic="force-dynamic";
 export const metadata=pageMetadata("/assistant");
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
- const [result,params]=await Promise.all([getAssistantOffers(),searchParams]);
+ const [result,params]=await Promise.all([getAssistantOffers(500),searchParams]);
  return <ShoppingAssistant initialRequest={assistantInitialRequest(params)} offers={result.offers} available={result.available}/>;
 }
