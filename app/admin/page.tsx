@@ -4,6 +4,7 @@ import {createSupabaseServer} from "../../src/lib/supabase/server";
 import {catalogConfigured} from "../../src/lib/supabase/config";
 import {signOutAction,createCategoryAction,createMerchantAction,createProductAction,createOfferAction,updateProductAction,updateOfferAction,changeStatusAction} from "./actions";
 import "./admin.css";
+import OwnerCommandCenter from "./OwnerCommandCenter";
 export const dynamic="force-dynamic";
 export const metadata={title:"Dealwovo Catalog Administration",robots:{index:false,follow:false}};
 type Category={id:string;slug:string;name:string;status:string};
@@ -31,14 +32,21 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
  const hasError=results.some(r=>r.error);
  const categories=(cats.data||[]) as Category[], merchants=(merch.data||[]) as Merchant[],products=(prod.data||[]) as Product[],offers=(offs.data||[]) as Offer[],audit=(aud.data||[]) as Audit[];
  const params=await searchParams;
- return <main className="dw-admin"><div className="dw-admin-shell">
-  <div className="dw-admin-top"><div><p className="dw-admin-kicker">DEALWOVO / PRIVATE BACK OFFICE</p><h1>Catalog Command Center</h1>
-   <p className="dw-admin-muted">Welcome, {user.email}. Role: {admin.role}. All new entries begin as drafts.</p></div>
-   <div className="dw-admin-actions">{admin.role==="owner"&&<Link href="/admin/suppliers">Supplier intake ↗</Link>}{admin.role==="owner"&&<Link href="/admin/launch">Revenue Launch Center ↗</Link>}<Link href="/admin/discovery">Product Discovery ↗</Link><Link href="/admin/marketing">Marketing Agent Studio ↗</Link>{admin.role==="owner"&&<Link href="/admin/marketing/revenue">Revenue Intelligence ↗</Link>}<Link href="/admin/quality">Offer Quality ↗</Link><Link href="/admin/deals">Deal Evaluation ↗</Link>{admin.role==="owner"&&<Link href="/admin/deals/daily">Daily Deal Review ↗</Link>}<Link href="/admin/imports">Affiliate Import Studio ↗</Link><Link href="/shop">Public catalog ↗</Link><form action={signOutAction}><button type="submit" className="dw-admin-secondary">Sign out</button></form></div>
+ return <main className="dw-admin dw-admin-command"><div className="dw-admin-shell">
+  <div className="dw-admin-top"><div><p className="dw-admin-kicker">DEALWOVO / PRIVATE BACK OFFICE</p><h1>Dealwovo Command Center</h1>
+   <p className="dw-admin-muted">Welcome, {user.email}. Role: {admin.role}.</p></div>
+   <div className="dw-admin-actions"><Link href="/shop">Public catalog ↗</Link><form action={signOutAction}><button type="submit" className="dw-admin-secondary">Sign out</button></form></div>
   </div>
-  {hasError?<div role="alert" className="dw-admin-warning">Database unavailable or migration incomplete. Check Supabase configuration and apply both Phase 3 migrations. Do not publish offers.</div>:null}
+  {hasError?<div role="alert" className="dw-admin-warning">One or more catalog reports are unavailable. Check database configuration and permissions before making changes; do not publish offers.</div>:null}
   {params.message==="saved"?<p role="status" className="dw-admin-success">Changes saved.</p>:params.message==="failed"?<p role="alert" className="dw-admin-warning">The change was not saved. Check data, permissions, uniqueness, or approved-offer requirements.</p>:null}
-  <div className="dw-admin-stats"><div><span>{categories.length}</span><strong>Categories</strong></div><div><span>{merchants.length}</span><strong>Merchants</strong></div><div><span>{products.length}</span><strong>Products</strong></div><div><span>{offers.length}</span><strong>Offers</strong></div></div>
+  {admin.role==="owner"&&<OwnerCommandCenter db={db}/>}
+  <nav className="dw-owner-navigation" aria-label="Administration workflows">
+   <section><h2>Products & partners</h2><Link href="/admin/imports">Affiliate imports ↗</Link><Link href="/admin/discovery">Product discovery ↗</Link>{admin.role==="owner"&&<Link href="/admin/suppliers">Supplier intake ↗</Link>}</section>
+   <section><h2>Quality & merchandising</h2><Link href="/admin/quality">Offer quality ↗</Link><Link href="/admin/deals">Deal evaluation ↗</Link>{admin.role==="owner"&&<Link href="/admin/deals/daily">Daily deal review ↗</Link>}</section>
+   <section><h2>Growth & revenue</h2><Link href="/admin/marketing">Marketing Agent Studio ↗</Link>{admin.role==="owner"&&<><Link href="/admin/launch">Revenue Launch Center ↗</Link><Link href="/admin/marketing/revenue">Revenue Intelligence ↗</Link><Link href="/admin/launch/overseer">Growth Overseer ↗</Link></>}</section>
+  </nav>
+  <details className="dw-owner-management" open={admin.role!=="owner"}><summary>Catalog management</summary><p className="dw-admin-muted">All new entries begin as drafts. Lists show up to 100 recent records each.</p>
+  <div className="dw-admin-stats"><div><span>{cats.error?"Unavailable":categories.length}</span><strong>Categories</strong></div><div><span>{merch.error?"Unavailable":merchants.length}</span><strong>Merchants</strong></div><div><span>{prod.error?"Unavailable":products.length}</span><strong>Products</strong></div><div><span>{offs.error?"Unavailable":offers.length}</span><strong>Offers</strong></div></div>
   <div className="dw-admin-grid">
    <section className="dw-admin-panel"><h2>1. Categories</h2><p>Create a draft department. Publish it only when ready.</p>
     <form action={createCategoryAction} className="dw-admin-form"><label>Category name<input name="name" placeholder="Technology" minLength={2} maxLength={100} required/></label><label>URL slug<input name="slug" placeholder="technology" pattern="[a-z0-9]+(-[a-z0-9]+)*" required/></label><button type="submit">Add draft category</button></form>
@@ -78,8 +86,9 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
      </details>)}</div>
    </section>
   </div>
+  </details>
   <section className="dw-admin-panel dw-admin-audit"><h2>Recent audit trail</h2><p>Database triggers record authenticated changes. Entries cannot be edited through the app.</p>
-   {audit.length?<div className="dw-admin-rows">{audit.map(a=><div className="dw-admin-row" key={a.id}><span>{a.entity_type} · {a.operation}</span><small>{new Date(a.created_at).toLocaleString("en-US")}</small></div>)}</div>:<small>Nothing recorded yet.</small>}
+   {aud.error?<p role="alert">Audit evidence unavailable.</p>:audit.length?<div className="dw-admin-rows">{audit.map(a=><div className="dw-admin-row" key={a.id}><span>{a.entity_type} · {a.operation}</span><small>{new Date(a.created_at).toLocaleString("en-US")}</small></div>)}</div>:<small>Nothing recorded yet.</small>}
   </section>
  </div></main>
 }

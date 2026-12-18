@@ -7,3 +7,46 @@
 .dw-admin-actions>a[aria-current="page"],.dw-quality-actions>a[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
 .dw-admin summary:focus-visible{outline:3px solid #e4ff7a;outline-offset:4px}
 @media(max-width:800px){.dw-admin-actions,.dw-quality-actions{width:100%}.dw-admin-top>div{max-width:100%}}
+
+/* Owner command center: commercial decisions before manual catalog forms. */
+.dw-admin-command{background:#151625;color:#f7f7fa;padding-top:30px}
+.dw-admin-command .dw-admin-shell{max-width:1320px}
+.dw-admin-command .dw-admin-top{align-items:flex-start;margin-bottom:24px}
+.dw-admin-command .dw-admin-kicker{color:#c5b4e8}
+.dw-admin-command h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.04em;margin:8px 0}
+.dw-admin-command .dw-admin-actions{justify-content:flex-end}
+.dw-admin-command .dw-admin-actions>a,.dw-owner-workspace a,.dw-owner-navigation a{color:#d7c8ff;font-weight:700;font-size:14px}
+.dw-owner-workspace{display:grid;gap:14px}
+.dw-owner-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dw-owner-metrics article,.dw-owner-next,.dw-owner-agent,.dw-owner-queue,.dw-owner-navigation section,.dw-owner-management{min-width:0;background:#222330;border:1px solid #414253;border-radius:14px;padding:18px}
+.dw-owner-metrics article{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+.dw-owner-metrics article>strong{font-size:clamp(23px,3vw,36px);color:#f7f7fa;line-height:1.1}
+.dw-owner-metrics small,.dw-owner-evidence,.dw-owner-grid small,.dw-owner-queue header p,.dw-owner-tasklist small{color:#c6c6d4;font-size:12px;line-height:1.5}
+.dw-owner-evidence{margin:0}
+.dw-owner-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.dw-owner-next{background:linear-gradient(130deg,#29223b,#222330);border-color:#655589}
+.dw-owner-grid h2,.dw-owner-queue h2,.dw-owner-navigation h2{font-size:clamp(19px,2.2vw,26px);letter-spacing:-.025em;margin:8px 0}
+.dw-owner-grid p,.dw-owner-tasklist p,.dw-owner-queue>p{font-size:14px;line-height:1.6;color:#dedee8}
+.dw-owner-eyebrow{font-size:12px;font-weight:700;color:#c5b4e8}
+.dw-owner-grid small{display:block;margin-top:14px}
+.dw-owner-workspace .dw-owner-primary{display:inline-flex;min-height:44px;align-items:center;background:#7350ce;color:#fff;border-radius:9px;padding:10px 15px}
+.dw-owner-queue header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dw-owner-queue header p{margin:0 0 10px}
+.dw-owner-tasklist{display:grid;gap:0}
+.dw-owner-tasklist article{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #414253;overflow-wrap:anywhere}
+.dw-owner-tasklist strong{display:block;text-transform:capitalize;font-size:15px;margin-bottom:4px}
+.dw-owner-tasklist p{margin:5px 0}
+.dw-owner-tasklist a{flex-shrink:0}
+.dw-owner-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.dw-owner-navigation section{display:flex;flex-direction:column;gap:9px}
+.dw-owner-navigation h2{font-size:17px;margin:0 0 4px}
+.dw-owner-navigation a{min-height:28px;display:flex;align-items:center}
+.dw-owner-management>summary{cursor:pointer;font-size:18px;font-weight:750;min-height:44px;display:list-item;padding:8px 0}
+.dw-admin-command .dw-admin-stats{margin:14px 0}
+.dw-admin-command .dw-admin-panel{background:#222330;border-color:#414253}
+.dw-admin-command .dw-admin-stats>div{background:#29223b;border-color:#414253}
+.dw-admin-command .dw-admin-stats span{color:#d7c8ff;font-size:clamp(20px,3vw,32px);overflow-wrap:anywhere}
+.dw-admin-command button:not(.dw-admin-secondary){background:#7350ce;color:white}
+.dw-admin-command :focus-visible{outline:3px solid #d7c8ff!important;outline-offset:3px}
+@media(max-width:850px){.dw-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-owner-grid{grid-template-columns:1fr}.dw-owner-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.dw-owner-navigation{grid-template-columns:1fr}.dw-owner-metrics article,.dw-owner-next,.dw-owner-agent,.dw-owner-queue,.dw-owner-navigation section,.dw-owner-management{padding:14px}.dw-owner-tasklist article{align-items:flex-start;flex-direction:column;gap:6px}.dw-admin-command .dw-admin-actions{justify-content:flex-start}}

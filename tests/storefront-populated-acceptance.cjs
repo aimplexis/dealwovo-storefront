@@ -66,5 +66,47 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
    assert.deepEqual(errors,[]);
    await context.close();
   }
+
+  // Owner and editor access use the actual login server action against the isolated transport.
+  for(const width of [375,1440]){
+   const context=await browser.newContext({viewport:{width,height:900},reducedMotion:"reduce"});
+   const page=await context.newPage();
+   await page.goto(base+"/admin");
+   assert.match(page.url(),/\/admin\/login/);
+   await page.getByLabel("Email address").fill("owner@fixture.invalid");
+   await page.getByLabel("Password").fill("fixture-only-password");
+   await page.getByRole("button",{name:"Sign in securely"}).click();
+   await page.waitForURL("**/admin");
+   await page.getByRole("heading",{name:"Dealwovo Command Center"}).waitFor();
+   await page.getByRole("heading",{name:"Obtain authorized seller access"}).waitFor();
+   await page.getByRole("heading",{name:"Observe only"}).waitFor();
+   await page.getByText("Synthetic owner handoff.").waitFor();
+   const management=page.locator(".dw-owner-management");
+   assert.equal(await management.getAttribute("open"),null);
+   await management.locator("summary").click();
+   await page.getByRole("button",{name:"Add draft category"}).waitFor();
+   await management.locator("summary").click();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   await page.screenshot({path:path.join(dir,width+"-owner-command-center.png"),fullPage:true,animations:"disabled"});
+   await context.close();
+  }
+  for(const role of ["editor","visitor"]){
+   const context=await browser.newContext();
+   const page=await context.newPage();
+   await page.goto(base+"/admin/login");
+   await page.getByLabel("Email address").fill(role+"@fixture.invalid");
+   await page.getByLabel("Password").fill("fixture-only-password");
+   await page.getByRole("button",{name:"Sign in securely"}).click();
+   if(role==="editor"){
+    await page.waitForURL("**/admin");
+    await page.getByRole("heading",{name:"Dealwovo Command Center"}).waitFor();
+    assert.equal(await page.locator(".dw-owner-workspace").count(),0);
+    assert.equal(await page.locator(".dw-owner-management").getAttribute("open"),"");
+   }else{
+    await page.waitForURL("**/admin/login?status=denied");
+    await page.getByText("This account is not authorized for Dealwovo administration.").waitFor();
+   }
+   await context.close();
+  }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
