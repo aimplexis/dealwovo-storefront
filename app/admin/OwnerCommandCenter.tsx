@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type {createSupabaseServer} from "../../src/lib/supabase/server";
 import {commercePriority,type DiscoverySnapshot} from "../../src/lib/marketing/discovery-supervisor";
-import {roleLinks,statuses,modes} from "../../src/lib/marketing/growth-overseer";
+import {taskWorkflow,statuses,modes} from "../../src/lib/marketing/growth-overseer";
 import {centsLabel,type Metrics} from "../../src/lib/marketing/launch-readiness";
 
 type Db=NonNullable<Awaited<ReturnType<typeof createSupabaseServer>>>;
@@ -31,18 +31,18 @@ export default async function OwnerCommandCenter({db}:{db:Db}){
  const products=count(m?.eligibleProducts),sources=count(m?.authorizedSources),offers=count(m?.eligibleOffers);
  return <section className="dw-owner-workspace" aria-label="Owner commercial command center">
   <div className="dw-owner-metrics" aria-label="Commercial evidence">
-   <article><small>Authorized affiliate sources</small><strong>{label(sources)}</strong><Link href="/admin/imports/connect">Partner authorization ↗</Link></article>
+   <article><small>Authorized affiliate sources</small><strong>{label(sources)}</strong></article>
    <article><small>Eligible products</small><strong>{label(products)}</strong><small>First collection: 10–20</small></article>
-   <article><small>Current eligible offers</small><strong>{label(offers)}</strong><Link href="/admin/quality">Offer quality ↗</Link></article>
-   <article><small>Network-reported paid commissions</small><strong>{m?centsLabel(m.paidCents):"Unavailable"}</strong><Link href="/admin/marketing/revenue">Financial Command Center ↗</Link></article>
+   <article><small>Current eligible offers</small><strong>{label(offers)}</strong></article>
+   <article><small>Network-reported paid commissions</small><strong>{m?centsLabel(m.paidCents):"Unavailable"}</strong></article>
   </div>
   {metrics.error||!m?<p role="alert" className="dw-admin-warning">Commercial totals unavailable. No zero balance or launch readiness is inferred.</p>:<p className="dw-owner-evidence">Cash settlement is not verified by this report. Data inspected {m.inspectedAt}.</p>}
   <div className="dw-owner-grid">
    <section className="dw-owner-next"><div className="dw-owner-eyebrow">Recommended next action</div><h2>{next.title}</h2><p>{next.reason}</p><Link className="dw-owner-primary" href={next.href}>Open next workflow ↗</Link><small>Read-only recommendation from existing commercial evidence. Owner review and authorization remain required.</small></section>
    <section className="dw-owner-agent"><div className="dw-owner-eyebrow">Growth Overseer</div><h2>{validMode?modeLabels[validMode]:"Status unavailable"}</h2><p>{validMode==="internal"?"The existing supervisor can run the allowlisted internal brief, campaign and newsletter tools.":validMode==="observe"?"The existing supervisor plans but does not execute internal tools.":validMode==="paused"?"The consolidated supervisor is paused. Independent jobs have separate controls.":"Supervisor state could not be verified."}</p><Link href="/admin/launch/overseer">Review execution controls ↗</Link><small>Opening the dashboard does not run any tools or change the supervisor mode.</small></section>
   </div>
-  <section className="dw-owner-queue"><header><div><h2>Today's work queue</h2><p>{day} UTC · existing supervisor tasks · up to 10 records</p></div><Link href="/admin/launch/overseer">Full queue ↗</Link></header>
-   {queue===null?<p role="alert">Task evidence unavailable.</p>:queue.length===0?<p>No supervisor tasks recorded today. Review the recommendation above or open the existing Growth Overseer.</p>:unresolved.length===0?<p>All loaded tasks are recorded as resolved or internally completed. This is not release approval.</p>:<div className="dw-owner-tasklist">{unresolved.slice(0,4).map(t=><article key={t.id}><div><strong>{String(t.task_key).replaceAll("_"," ")}</strong><small>{statuses[t.status as keyof typeof statuses]??"Unknown status"} · attempts {t.attempts}/3</small><p>{t.detail}</p></div>{roleLinks[t.lane]&&<Link href={roleLinks[t.lane]}>Review ↗</Link>}</article>)}</div>}
+  <section className="dw-owner-queue"><header><div><h2>Today's work queue</h2><p>{day} UTC · existing supervisor tasks · up to 10 records</p></div></header>
+   {queue===null?<p role="alert">Task evidence unavailable.</p>:queue.length===0?<p>No supervisor tasks recorded today. Review the recommendation above or open the existing Growth Overseer.</p>:unresolved.length===0?<p>All loaded tasks are recorded as resolved or internally completed. This is not release approval.</p>:<div className="dw-owner-tasklist">{unresolved.slice(0,4).map(t=><article key={t.id}><div><strong>{String(t.task_key).replaceAll("_"," ")}</strong><small>{statuses[t.status as keyof typeof statuses]??"Unknown status"} · attempts {t.attempts}/3</small><p>{t.detail}</p></div>{taskWorkflow(t.task_key,t.lane)&&<Link href={taskWorkflow(t.task_key,t.lane)!}>Review ↗</Link>}</article>)}</div>}
   </section>
  </section>;
 }

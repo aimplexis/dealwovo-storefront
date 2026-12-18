@@ -82,3 +82,6 @@
 .dw-finance-row.dw-finance-empty{grid-template-columns:minmax(110px,.8fr) minmax(0,2.8fr);align-items:center;padding-block:10px}
 .dw-finance-empty h4,.dw-finance-empty p{margin:0}
 @media(max-width:760px){.dw-finance-row.dw-finance-empty{grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr);gap:8px}.dw-finance-empty h4{font-size:14px}.dw-finance-empty p{font-size:12px}}
+
+/* Private workspace: one compact identity instead of customer shopping navigation and footer. */
+.dw-admin-masthead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(16px,4vw,48px);background:#151625;color:#f7f7fa;border-bottom:1px solid #414253;min-height:68px}.dw-admin-masthead>span{font-size:13px;color:#c6c6d4;font-weight:700}.dw-admin-masthead .dw2-logo{font-size:32px;line-height:1.1}.dw-admin-masthead a:focus-visible{outline:3px solid #d7c8ff;outline-offset:4px}

@@ -17,6 +17,7 @@ import {WishlistProvider} from "../src/components/WishlistProvider";
 import ExperienceMotion from "./ExperienceMotion";
 import SiteHeader from "../src/components/SiteHeader";
 import SiteFooter from "../src/components/SiteFooter";
+import StorefrontChrome from "../src/components/StorefrontChrome";
 export const metadata:Metadata={
  title:{default:"Dealwovo — Discover More. Save Smarter.",template:"%s | Dealwovo"},
  description:"Meet your next favorite find. Explore thoughtful gifts, clever tech and everyday inspiration with Dealwovo.",
@@ -26,9 +27,9 @@ export const metadata:Metadata={
 export default function RootLayout({children}:{children:React.ReactNode}){
  return <html lang="en-US" translate="no"><body><WishlistProvider>
   <a className="dw2-skip" href="#main-content">Skip to content</a>
-  <SiteHeader/>
+  <StorefrontChrome position="header"><SiteHeader/></StorefrontChrome>
   <div id="main-content" tabIndex={-1}>{children}</div>
-  <SiteFooter/>
+  <StorefrontChrome position="footer"><SiteFooter/></StorefrontChrome>
   <ExperienceMotion/>
  </WishlistProvider></body></html>;
 }
