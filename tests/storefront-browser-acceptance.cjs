@@ -34,6 +34,13 @@ async function capture(page,width,area){
     await capture(page,width,route==="/"?"homepage":route.slice(1));
    }
    await page.goto(base+"/");
+   const catalogDisclosure=page.locator(".dw-home-catalog-disclosure");
+   assert.equal(await catalogDisclosure.count(),1);
+   assert.equal(await catalogDisclosure.getAttribute("open"),null);
+   await catalogDisclosure.locator("summary").click();
+   assert.equal(await catalogDisclosure.locator("input[type=search]").isVisible(),true);
+   await catalogDisclosure.locator("summary").click();
+   assert.equal(await catalogDisclosure.locator("input[type=search]").isVisible(),false);
    const hero=page.getByRole("region",{name:"Discover Dealwovo shopping categories"});
    assert.equal(await hero.getByRole("link",{name:"Shop by product or budget"}).getAttribute("href"),"/shop#catalog-search");
    assert.equal(await hero.getByRole("link",{name:"Help me choose"}).getAttribute("href"),"/assistant");

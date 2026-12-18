@@ -1,7 +1,7 @@
 name: Storefront browser acceptance
 on:
   push:
-    branches: [feature/intelligent-shopping-conversion, feature/premium-retail-visual-acceptance]
+    branches: [feature/intelligent-shopping-conversion, feature/premium-retail-visual-acceptance, feature/premium-retail-refinement]
     paths:
       - 'app/**'
       - 'src/**'
@@ -49,7 +49,7 @@ jobs:
           node tests/storefront-browser-acceptance.cjs
 
       - name: Run populated storefront acceptance with local synthetic transport
-        if: github.ref_name == 'feature/premium-retail-visual-acceptance'
+        if: (github.ref_name == 'feature/premium-retail-visual-acceptance' || github.ref_name == 'feature/premium-retail-refinement')
         run: |
           set -euo pipefail
           export NEXT_PUBLIC_SUPABASE_URL=https://fixture.invalid
@@ -68,7 +68,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:3001/api/health
           env -u NODE_OPTIONS STOREFRONT_TEST_BASE=http://127.0.0.1:3001 node tests/storefront-populated-acceptance.cjs
       - name: Upload storefront screenshots
-        if: always() && github.ref_name == 'feature/premium-retail-visual-acceptance'
+        if: always() && (github.ref_name == 'feature/premium-retail-visual-acceptance' || github.ref_name == 'feature/premium-retail-refinement')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: storefront-visual-acceptance

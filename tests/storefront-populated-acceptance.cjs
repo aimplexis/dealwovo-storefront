@@ -30,6 +30,9 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
     assert.ok(overflow<=2,area+" overflow at "+width);
     await page.screenshot({path:path.join(dir,width+"-"+area+".png"),fullPage:true,animations:"disabled",timeout:30000});
    }
+   await page.goto(base+"/");
+   assert.equal(await page.locator(".dw-home-catalog-disclosure").count(),0);
+   await page.locator("#verified-offers").getByText("Fixture headphones",{exact:true}).first().waitFor();
    // Actual shopping journey: compare, save, price target, and assistant recommendation.
    await page.goto(base+"/shop");
    const catalog=page.locator("#verified-offers");
