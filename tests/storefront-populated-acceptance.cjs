@@ -101,6 +101,7 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
    assert.match(await monthly.innerText(),/\$25\.00/);
    assert.match(await monthly.locator(".dw-finance-compare").innerText(),/\+50%/);
    assert.equal(await monthly.locator(".dw-finance-row").count(),12);
+   assert.equal(await monthly.locator(".dw-finance-empty").count(),9);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,left:0,behavior:"instant"});});
    await page.waitForFunction(()=>window.scrollY===0);
