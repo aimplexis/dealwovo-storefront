@@ -50,3 +50,31 @@
 .dw-admin-command :focus-visible{outline:3px solid #d7c8ff!important;outline-offset:3px}
 @media(max-width:850px){.dw-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-owner-grid{grid-template-columns:1fr}.dw-owner-navigation{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.dw-owner-navigation{grid-template-columns:1fr}.dw-owner-metrics article,.dw-owner-next,.dw-owner-agent,.dw-owner-queue,.dw-owner-navigation section,.dw-owner-management{padding:14px}.dw-owner-tasklist article{align-items:flex-start;flex-direction:column;gap:6px}.dw-admin-command .dw-admin-actions{justify-content:flex-start}}
+
+/* Financial command center: existing revenue report, calendar-month overview. */
+.dw-finance-page{background:#151625;color:#f7f7fa}
+.dw-finance-page .dw-admin-kicker,.dw-finance-page .dw-admin-actions>a,.dw-finance-page a{color:#d7c8ff}
+.dw-finance-page .dw-admin-panel,.dw-finance-monthly{background:#222330;border:1px solid #414253;border-radius:14px}
+.dw-finance-page .dw-admin-stats>div,.dw-finance-kpis article{background:#29223b;border:1px solid #414253;border-radius:10px}
+.dw-finance-page .dw-admin-stats span{color:#d7c8ff;overflow-wrap:anywhere}
+.dw-finance-monthly{padding:24px;margin:26px 0;min-width:0}
+.dw-finance-monthly header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.dw-finance-monthly h2,.dw-finance-monthly h3{margin:0 0 9px;letter-spacing:-.025em}
+.dw-finance-monthly h3{margin-top:22px;font-size:19px}
+.dw-finance-monthly p{color:#c6c6d4;font-size:14px;line-height:1.6;margin:7px 0}
+.dw-finance-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:14px 0}
+.dw-finance-kpis article{display:grid;gap:8px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.dw-finance-kpis strong{font-size:clamp(20px,2vw,30px);line-height:1.15}
+.dw-finance-kpis small,.dw-finance-row small{color:#d7d7e0;font-size:12px}
+.dw-finance-compare{border-top:1px solid #414253;margin-top:22px}
+.dw-finance-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin:12px 0}
+.dw-finance-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:#bba8f5;margin-right:6px}
+.dw-finance-legend span+span:before{background:#e9b1c6}
+.dw-finance-history{display:grid;gap:8px}
+.dw-finance-row{display:grid;grid-template-columns:minmax(110px,.8fr) minmax(150px,1.2fr) minmax(240px,1.6fr);align-items:start;gap:18px;padding:14px;border:1px solid #414253;border-radius:10px;overflow-wrap:anywhere}
+.dw-finance-row h4{margin:0 0 5px;font-size:16px}.dw-finance-row h4 small{display:block;margin-top:3px}
+.dw-finance-bars{display:grid;gap:7px;min-width:0}.dw-finance-bars>div{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px}
+.dw-finance-bars>div>div{grid-column:1/-1;height:7px;background:#414253;border-radius:4px;overflow:hidden}
+.dw-finance-bars i{display:block;height:100%;background:#bba8f5}.dw-finance-bars>div+div i{background:#e9b1c6}
+.dw-finance-row dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.dw-finance-row dt{color:#c6c6d4;font-size:11px}.dw-finance-row dd{margin:3px 0 0;font-size:14px;font-weight:700}
+@media(max-width:760px){.dw-finance-row{grid-template-columns:1fr}.dw-finance-monthly{padding:16px}.dw-finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dw-finance-kpis article{padding:12px}}

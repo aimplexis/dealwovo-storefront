@@ -25,6 +25,23 @@ globalThis.fetch=async function(input,init){
  if(url.pathname==="/auth/v1/user")return role?reply(user(role)):reply({msg:"Unauthorized"},401);
  if(url.pathname==="/auth/v1/logout")return new Response(null,{status:204});
  if(route==="catalog_admins")return role==="owner"||role==="editor"?reply({role}):reply(null);
+ // Financial report fixtures are private synthetic ledger evidence: latest revision and corrected receipt.
+ const monthDate=offset=>{const d=new Date(now);return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-offset,1)).toISOString().slice(0,10);};
+ const entry=(id,offset,ref,revision,status,commission_cents)=>({id:String(id),source_id:"fixture-source",transaction_ref:ref,transaction_on:monthDate(offset),revision,status,commission_cents,currency:"USD"});
+ const ledger=[entry(1,0,"current",1,"pending",10000),entry(2,0,"current",2,"paid",12500),entry(3,0,"pending",1,"pending",2500),entry(4,1,"prior",1,"paid",15000),entry(5,2,"older",1,"paid",10000)];
+ const receipts=[{id:"1",expense_on:monthDate(0),amount_cents:5000,commerce_expense_reviews:[{amount_cents:3500}]},{id:"2",expense_on:monthDate(1),amount_cents:5000,commerce_expense_reviews:[]},{id:"3",expense_on:monthDate(2),amount_cents:2500,commerce_expense_reviews:[]}];
+ if(["marketing_commission_entries","commerce_expenses"].includes(route)){
+  if(role!=="owner")return reply({message:"Owner required"},403);
+  const rows=route==="marketing_commission_entries"?ledger:receipts;
+  return new Response(JSON.stringify(rows),{status:200,headers:{"Content-Type":"application/json","Content-Range":"0-"+(rows.length-1)+"/"+rows.length}});
+ }
+ if(route==="catalog_feed_sources"&&role==="owner")return reply([]);
+ if(["rpc/marketing_revenue_report","rpc/profitability_report"].includes(route)){
+  if(role!=="owner")return reply({message:"Owner required"},403);
+  const days=Number(url.searchParams.get("p_days")??90),today=iso(now).slice(0,10);
+  if(route==="rpc/profitability_report")return reply({days,approvedCents:"0",paidCents:"37500",expenseCents:"11000",recordedContribution:"26500",unallocatedProductCosts:"11000",transactions:4,expenseCount:3,groups:[]});
+  return reply({today,days,page:1,pageSize:25,matching:4,authorizedSources:0,revisionCount:5,sourceCount:0,totals:{transactions:4,pending:1,approved:0,paid:3,reversed:0,pendingCents:"2500",approvedCents:"0",paidCents:"37500"},sources:[],items:[]});
+ }
  if(route==="rpc/revenue_launch_metrics")return role==="owner"?reply({inspectedAt:iso(now),authorizedSources:0,eligibleProducts:0,eligibleOffers:0,paidCents:"0"}):reply({message:"Owner required"},403);
  if(route==="rpc/catalog_discovery_report")return role==="owner"?reply({authorizedSources:0,eligibleCandidates:0}):reply({message:"Owner required"},403);
  if(route==="rpc/catalog_quality_report")return role==="owner"?reply({totals:{eligible:0,expired:0,blocked:0,expiring:0}}):reply({message:"Owner required"},403);

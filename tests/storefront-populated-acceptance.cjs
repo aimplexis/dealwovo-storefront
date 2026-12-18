@@ -87,13 +87,25 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
    await page.getByRole("button",{name:"Add draft category"}).waitFor();
    await management.locator("summary").click();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-   // Full-page capture from a scrolled viewport can render sticky/fixed elements mid-page.
-   // Reset to the initial user view, and retain an independent viewport capture.
    await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,left:0,behavior:"instant"});});
    await page.waitForFunction(()=>window.scrollY===0);
    assert.ok(await page.locator(".dw2-skip").evaluate(el=>el.getBoundingClientRect().bottom<=0));
    await page.screenshot({path:path.join(dir,width+"-owner-command-center-viewport.png"),animations:"disabled"});
    await page.screenshot({path:path.join(dir,width+"-owner-command-center.png"),fullPage:true,animations:"disabled"});
+   await page.getByRole("link",{name:"Financial Command Center ↗"}).first().click();
+   await page.waitForURL("**/admin/marketing/revenue");
+   await page.getByRole("heading",{name:"Financial Command Center",exact:true}).waitFor();
+   const monthly=page.locator(".dw-finance-monthly");
+   await monthly.getByText("$125.00",{exact:true}).first().waitFor();
+   assert.match(await monthly.innerText(),/\$90\.00/);
+   assert.match(await monthly.innerText(),/\$25\.00/);
+   assert.match(await monthly.locator(".dw-finance-compare").innerText(),/\+50%/);
+   assert.equal(await monthly.locator(".dw-finance-row").count(),12);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,left:0,behavior:"instant"});});
+   await page.waitForFunction(()=>window.scrollY===0);
+   await page.screenshot({path:path.join(dir,width+"-financial-command-center-viewport.png"),animations:"disabled"});
+   await page.screenshot({path:path.join(dir,width+"-financial-command-center.png"),fullPage:true,animations:"disabled"});
    await context.close();
   }
   for(const role of ["editor","visitor"]){
@@ -108,6 +120,9 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
     await page.getByRole("heading",{name:"Dealwovo Command Center"}).waitFor();
     assert.equal(await page.locator(".dw-owner-workspace").count(),0);
     assert.equal(await page.locator(".dw-owner-management").getAttribute("open"),"");
+    await page.goto(base+"/admin/marketing/revenue");
+    await page.waitForURL("**/admin/login");
+    assert.equal(await page.locator(".dw-finance-monthly").count(),0);
    }else{
     await page.waitForURL("**/admin/login?status=denied");
     await page.getByText("This account is not authorized for Dealwovo administration.").waitFor();

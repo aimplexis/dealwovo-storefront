@@ -1,12 +1,14 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {visualAccess} from "../visual/access";
+import MonthlyFinance from "./MonthlyFinance";
+import {readMonthlyFinance} from "../../../../src/lib/marketing/monthly-finance-report";
 import {recordStatement} from "./actions";
 import {commissionStatuses,formatCents} from "../../../../src/lib/marketing/revenue-input";
 import {commercialDecisions,signedCents,type DecisionGroup} from "../../../../src/lib/marketing/profitability";
 import "../../admin.css";
 export const dynamic="force-dynamic";
-export const metadata={title:"Revenue Intelligence | Dealwovo",robots:{index:false,follow:false}};
+export const metadata={title:"Financial Command Center",robots:{index:false,follow:false}};
 const periods=[30,90,365,0] as const;
 type Revision={revision:number;statement_ref:string;statement_on:string;status:string;commission_cents:string;created_at:string};
 type Entry=Revision&{id:string;source_name:string;provider:string;transaction_ref:string;transaction_on:string;history:Revision[]};
@@ -15,7 +17,8 @@ const notices:Record<string,string>={recorded:"Statement revision recorded. Not 
 export default async function Page({searchParams}:{searchParams:Promise<{days?:string;page?:string;notice?:string}>}){
  const a=await visualAccess();if(!a.ok)redirect("/admin/login");
  const p=await searchParams,days=periods.find(n=>String(n)===p.days)??90,page=/^[1-9][0-9]{0,5}$/.test(p.page??"")?Number(p.page):1;
- const [report,sources,profitability]=await Promise.all([a.db.rpc("marketing_revenue_report",{p_days:days,p_page:page}),a.db.from("catalog_feed_sources").select("id,name,provider,status").in("status",["authorized","disabled"]).order("name").order("id").limit(100),a.db.rpc("profitability_report",{p_days:days})]);
+ const today=new Date().toISOString().slice(0,10);
+ const [report,sources,profitability,monthly]=await Promise.all([a.db.rpc("marketing_revenue_report",{p_days:days,p_page:page}),a.db.from("catalog_feed_sources").select("id,name,provider,status").in("status",["authorized","disabled"]).order("name").order("id").limit(100),a.db.rpc("profitability_report",{p_days:days}),readMonthlyFinance(a.db,today)]);
  const r=report.data as Report|null,failed=!!(report.error||!r||!r.totals||!Array.isArray(r.items)||!Array.isArray(r.sources));
  const raw=profitability.data as {days:number;approvedCents:string;paidCents:string;expenseCents:string;recordedContribution:string;unallocatedProductCosts:string;transactions:number;expenseCount:number;groups:DecisionGroup[]}|null;
  const validMoney=(v:unknown):v is string=>typeof v==="string"&&/^\d{1,40}$/.test(v);
@@ -23,9 +26,10 @@ export default async function Page({searchParams}:{searchParams:Promise<{days?:s
  const decisions=profit?commercialDecisions(profit.groups):[];
  const productGroups=profit?profit.groups.filter(g=>g&&g.kind==="product"&&typeof g.key==="string"&&typeof g.label==="string"&&validMoney(g.earnings)&&validMoney(g.expenses)&&typeof g.contribution==="string"&&/^-?\d{1,41}$/.test(g.contribution)&&BigInt(g.earnings)-BigInt(g.expenses)===BigInt(g.contribution)):[];
  const href=(d:number,n=1)=>"/admin/marketing/revenue?days="+d+"&page="+n;
- return <main className="dw-admin"><div className="dw-admin-shell"><Link href="/admin/marketing">← Marketing Agent Studio</Link><p className="dw-admin-kicker">DEALWOVO / PRIVATE FINANCIAL EVIDENCE</p><h1>Revenue Intelligence.</h1><p><Link href="/admin/marketing/revenue/profitability">Profitability Intelligence ↗</Link> · <Link href="/admin/marketing/revenue/attribution">Conversion & attribution ↗</Link> · <Link href="/admin/marketing/revenue/expenses">Operating expenses ↗</Link> · <Link href="/admin/marketing/revenue/reconcile">Reconcile Awin statements ↗</Link></p><p className="dw-admin-muted">Owner-attested affiliate statement records only. Not verified bank deposits, accounting revenue, sales or profit. No external finance connections are enabled; outbound measurement activation is independently gated.</p>
+ return <main className="dw-admin dw-finance-page"><div className="dw-admin-shell"><Link href="/admin">← Command Center</Link><p className="dw-admin-kicker">DEALWOVO / PRIVATE FINANCIAL EVIDENCE</p><h1>Financial Command Center</h1><p><Link href="/admin/marketing/revenue/profitability">Profitability Intelligence ↗</Link> · <Link href="/admin/marketing/revenue/attribution">Conversion & attribution ↗</Link> · <Link href="/admin/marketing/revenue/expenses">Operating expenses ↗</Link> · <Link href="/admin/marketing/revenue/reconcile">Reconcile Awin statements ↗</Link></p><p className="dw-admin-muted">Owner-attested affiliate statement records only. Not verified bank deposits, accounting revenue, sales or profit. No external finance connections are enabled; outbound measurement activation is independently gated.</p>
  {p.notice&&<p role="status">{Object.hasOwn(notices,p.notice)?notices[p.notice]:"Check current ledger status."}</p>}
- <nav className="dw-admin-actions" aria-label="Transaction date period">{periods.map(d=><Link key={d} href={href(d)} aria-current={d===days?"page":undefined}>{d===0?"All time":d+" days"}</Link>)}</nav>
+ <MonthlyFinance months={monthly} today={today}/>
+ <h2>Detailed revenue intelligence</h2><nav className="dw-admin-actions" aria-label="Transaction date period">{periods.map(d=><Link key={d} href={href(d)} aria-current={d===days?"page":undefined}>{d===0?"All time":d+" days"}</Link>)}</nav>
  <section className="dw-admin-panel" aria-labelledby="revenue-priorities"><h2 id="revenue-priorities">Profitability and next actions</h2><p>Same selected period. Recorded contribution is approved unpaid plus network-reported paid commissions less documented expenses, not audited profit or verified cash. Pending commissions are excluded.</p>
  {!profit?<p role="alert">Profitability evidence unavailable. Review the supporting reports before making decisions.</p>:<>
  <div className="dw-admin-stats">{[["Recorded expenses",profit.expenseCents],["Recorded contribution",profit.recordedContribution],["Costs without product allocation",profit.unallocatedProductCosts]].map(([label,value])=><div key={label}><span>{signedCents(value)}</span><strong>{label}</strong></div>)}</div>

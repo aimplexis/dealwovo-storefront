@@ -34,7 +34,7 @@ export default async function OwnerCommandCenter({db}:{db:Db}){
    <article><small>Authorized affiliate sources</small><strong>{label(sources)}</strong><Link href="/admin/imports/connect">Partner authorization ↗</Link></article>
    <article><small>Eligible products</small><strong>{label(products)}</strong><small>First collection: 10–20</small></article>
    <article><small>Current eligible offers</small><strong>{label(offers)}</strong><Link href="/admin/quality">Offer quality ↗</Link></article>
-   <article><small>Network-reported paid commissions</small><strong>{m?centsLabel(m.paidCents):"Unavailable"}</strong><Link href="/admin/marketing/revenue">Revenue evidence ↗</Link></article>
+   <article><small>Network-reported paid commissions</small><strong>{m?centsLabel(m.paidCents):"Unavailable"}</strong><Link href="/admin/marketing/revenue">Financial Command Center ↗</Link></article>
   </div>
   {metrics.error||!m?<p role="alert" className="dw-admin-warning">Commercial totals unavailable. No zero balance or launch readiness is inferred.</p>:<p className="dw-owner-evidence">Cash settlement is not verified by this report. Data inspected {m.inspectedAt}.</p>}
   <div className="dw-owner-grid">

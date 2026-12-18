@@ -1,0 +1,26 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-monthly-"));
+(async()=>{try{
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,"src/lib/marketing/monthly-finance.ts"],{stdio:"inherit"});
+ const {calendarMonths,aggregateMonths,earnings,contribution,monthChange,barPercent,completeRows}=require(path.join(dir,"monthly-finance.js"));
+ assert.deepEqual(calendarMonths("2027-01-03",3),["2026-11","2026-12","2027-01"]);
+ assert.equal(calendarMonths("2024-02-29").length,12);
+ const base={source_id:"s",transaction_ref:"tx",transaction_on:"2026-12-01",revision:1,status:"pending",currency:"USD",commission_cents:1000};
+ const receipts=[{id:"1",expense_on:"2026-12-10",amount_cents:800,commerce_expense_reviews:[{amount_cents:350}]},{id:"2",expense_on:"2027-01-01",amount_cents:100,commerce_expense_reviews:[{amount_cents:0}]}];
+ const records=[{...base,revision:2,status:"paid",commission_cents:1200},base,{...base,transaction_ref:"pending",status:"pending",commission_cents:500},{...base,transaction_ref:"approved",status:"approved",commission_cents:200},{...base,transaction_ref:"reversed",status:"reversed",commission_cents:0},{...base,source_id:"another",status:"paid",commission_cents:100}];
+ const months=aggregateMonths("2027-01-03",records,receipts,3);
+ assert.equal(months[0].transactions,0);assert.equal(months[1].transactions,5);
+ assert.equal(months[1].paid,1300n);assert.equal(months[1].pending,500n);assert.equal(months[1].approved,200n);assert.equal(months[1].reversed,1);assert.equal(months[1].expenses,350n);assert.equal(earnings(months[1]),1500n);assert.equal(contribution(months[1]),1150n);assert.equal(months[2].expenses,0n);assert.equal(months[2].receipts,1);
+ assert.equal(aggregateMonths("2027-01-03",[base,{...base,revision:2,transaction_on:"2026-12-02"}],[],3),null);
+ assert.equal(aggregateMonths("2027-01-03",[{...base,transaction_on:"2027-01-04"}],[],3),null);
+ assert.equal(aggregateMonths("2027-01-03",[{...base,commission_cents:1.2}],[],3),null);
+ assert.equal(aggregateMonths("2027-01-03",[],[{...receipts[0],commerce_expense_reviews:[{},{}]}],3),null);
+ assert.deepEqual(monthChange(150n,100n),{difference:50n,percent:500n});assert.equal(monthChange(25n,0n).percent,null);assert.equal(monthChange(50n,100n).percent,-500n);assert.equal(barPercent(25n,100n),25);
+ const data=Array.from({length:501},(_,i)=>({id:String(i)}));
+ assert.equal((await completeRows((a,b)=>Promise.resolve({data:data.slice(a,b+1),count:data.length,error:null}))).length,501);
+ assert.equal(await completeRows(()=>Promise.resolve({data:[],count:10001,error:null})),null);
+ assert.equal(await completeRows(()=>Promise.resolve({data:[],count:1,error:null})),null);
+ assert.equal(await completeRows(()=>Promise.resolve({data:[{id:"1"},{id:"1"}],count:2,error:null})),null);
+ assert.equal(await completeRows(()=>Promise.resolve({data:[],count:0,error:{message:"denied"}})),null);
+ console.log("PASS monthly finance: UTC boundaries, latest corrections, reversals, exact cents, missing data and fail-closed paging");
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}})().catch(e=>{console.error(e);process.exitCode=1});
