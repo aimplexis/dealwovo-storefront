@@ -87,6 +87,12 @@ assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/);
    await page.getByRole("button",{name:"Add draft category"}).waitFor();
    await management.locator("summary").click();
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   // Full-page capture from a scrolled viewport can render sticky/fixed elements mid-page.
+   // Reset to the initial user view, and retain an independent viewport capture.
+   await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo({top:0,left:0,behavior:"instant"});});
+   await page.waitForFunction(()=>window.scrollY===0);
+   assert.ok(await page.locator(".dw2-skip").evaluate(el=>el.getBoundingClientRect().bottom<=0));
+   await page.screenshot({path:path.join(dir,width+"-owner-command-center-viewport.png"),animations:"disabled"});
    await page.screenshot({path:path.join(dir,width+"-owner-command-center.png"),fullPage:true,animations:"disabled"});
    await context.close();
   }
