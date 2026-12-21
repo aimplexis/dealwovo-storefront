@@ -24,7 +24,7 @@ export const metadata:Metadata={
  robots:indexingHold
 };
 export default function RootLayout({children}:{children:React.ReactNode}){
- return <html lang="en-US" translate="no"><body><WishlistProvider>
+ return <html lang="en-US" translate="no"><head><meta name="impact-site-verification" {...{value:"a75b646a-a741-4b62-bb8d-d1d4acaa8b81"}} /></head><body><WishlistProvider>
   <a className="dw2-skip" href="#main-content">Skip to content</a>
   <SiteHeader/>
   <div id="main-content" tabIndex={-1}>{children}</div>
