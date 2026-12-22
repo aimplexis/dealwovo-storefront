@@ -1,0 +1,49 @@
+name: Commercial database scale acceptance
+on:
+  push:
+    branches: [feature/commercial-catalog-coverage]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: dealwovo_commercial_test
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dealwovo_commercial_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run database assertions inside disposable service
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          for file in tests/commercial-db-fixture.sql docs/commerce/source-wide-identity.sql docs/commerce/monthly-finance-scale.sql tests/commercial-db-acceptance.sql; do
+            docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d dealwovo_commercial_test < "$file"
+          done
+      - name: Concurrent replay must permit exactly one candidate
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          sql="begin; insert into public.catalog_feed_candidates(batch_id,external_product_id) values('00000000-0000-0000-0000-000000000011','concurrent-fixture'); select pg_sleep(1); commit;"
+          docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d dealwovo_commercial_test -c "$sql" > /tmp/dw-first.log 2>&1 &
+          first=$!
+          docker exec "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d dealwovo_commercial_test -c "$sql" > /tmp/dw-second.log 2>&1 &
+          second=$!
+          a=0; b=0; wait "$first" || a=$?; wait "$second" || b=$?
+          cat /tmp/dw-first.log /tmp/dw-second.log
+          test "$(( (a==0) + (b==0) ))" -eq 1
+          docker exec "$DB_CONTAINER" psql -X -At -v ON_ERROR_STOP=1 -U postgres -d dealwovo_commercial_test -c "select count(*) from public.catalog_feed_candidates where external_product_id='concurrent-fixture'" | grep -x 1

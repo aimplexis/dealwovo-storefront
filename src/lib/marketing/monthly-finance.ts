@@ -61,3 +61,19 @@ export async function completeRows(read:(start:number,end:number)=>PromiseLike<P
  }
  return null;
 }
+
+// Strict response validation for the single-snapshot server-side aggregation.
+export function decodeMonthlyFinance(today:string,value:unknown):MonthTotals[]|null{
+ const months=calendarMonths(today);
+ if(!Array.isArray(value)||value.length!==months.length)return null;
+ const output:MonthTotals[]=[];
+ for(let i=0;i<months.length;i++){
+  const v=value[i];if(!row(v)||v.month!==months[i])return null;
+  const amounts=["pending","approved","paid","expenses"].map(k=>typeof v[k]==="string"&&/^\d{1,30}$/.test(v[k])?BigInt(v[k]):null);
+  if(amounts.some(a=>a===null))return null;
+  const nums=["transactions","receipts","reversed"].map(k=>typeof v[k]==="number"&&Number.isSafeInteger(v[k])&&v[k]>=0?v[k]:null);
+  if(nums.some(n=>n===null)||nums[2]!>nums[0]!)return null;
+  output.push({month:months[i],pending:amounts[0]!,approved:amounts[1]!,paid:amounts[2]!,expenses:amounts[3]!,transactions:nums[0]!,receipts:nums[1]!,reversed:nums[2]!});
+ }
+ return output;
+}

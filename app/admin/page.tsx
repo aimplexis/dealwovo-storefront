@@ -10,28 +10,35 @@ export const metadata={title:"Command Center",robots:{index:false,follow:false}}
 type Category={id:string;slug:string;name:string;status:string};
 type Merchant={id:string;name:string;website_url:string|null;status:string};
 type Product={id:string;title:string;slug:string;description:string;image_url:string|null;category_id:string;status:string};
-type Offer={id:string;affiliate_url:string;price_cents:number|null;currency:string;product_id:string;merchant_id:string;status:string;verified_at:string|null;expires_at:string|null};
+type Offer={id:string;affiliate_url:string;price_cents:number|null;currency:string;product_id:string;merchant_id:string;status:string;verified_at:string|null;expires_at:string|null;product:{title:string}|null};
+const managementSize=50;
+const managementPage=(v:unknown)=>typeof v==="string"&&/^[1-9][0-9]{0,4}$/.test(v)?Math.min(Number(v),20000):1;
+function ManagementPager({kind,page,other,total}:{kind:"products"|"offers";page:number;other:number;total:number|null}){
+ const otherKey=kind==="products"?"offers":"products";
+ const href=(n:number)=>"/admin?"+new URLSearchParams({[kind]:String(n),[otherKey]:String(other)}).toString()+"#catalog-management";
+ return <nav aria-label={kind+" pagination"} className="dw-admin-inline"><span>{total===null?"Total unavailable":total+" records · page "+page+" of "+Math.max(1,Math.ceil(total/managementSize))}</span>{page>1&&<Link href={href(page-1)}>Previous</Link>}{total!==null&&page*managementSize<total&&<Link href={href(page+1)}>Next</Link>}<form action="/admin"><input type="hidden" name={otherKey} value={other}/><label>Page <input name={kind} type="number" min="1" max={Math.min(20000,Math.max(1,Math.ceil((total??0)/managementSize)))} defaultValue={page} required/></label><button type="submit">Go</button></form></nav>
+}
 type Audit={id:number;entity_type:string;operation:string;created_at:string};
 function StatusButton({kind,id,status,label}:{kind:"category"|"merchant"|"product"|"offer";id:string;status:string;label:string}){
  return <form action={changeStatusAction}><input type="hidden" name="kind" value={kind}/><input type="hidden" name="id" value={id}/><input type="hidden" name="status" value={status}/><button className="dw-admin-secondary" type="submit">{label}</button></form>
 }
-export default async function AdminPage({searchParams}:{searchParams:Promise<{message?:string}>}){
+export default async function AdminPage({searchParams}:{searchParams:Promise<{message?:string;products?:string;offers?:string}>}){
  if(!catalogConfigured())redirect("/admin/login?status=setup");
  const db=await createSupabaseServer();if(!db)redirect("/admin/login?status=setup");
  const {data:{user},error:userErr}=await db.auth.getUser();if(userErr||!user)redirect("/admin/login");
  const {data:admin}=await db.from("catalog_admins").select("role").eq("user_id",user.id).maybeSingle();
  if(!admin)redirect("/admin/login?status=denied");
+ const params=await searchParams;const productPage=managementPage(params.products),offerPage=managementPage(params.offers);
  const results=await Promise.all([
  db.from("catalog_categories").select("id,slug,name,status").order("created_at",{ascending:false}).limit(100),
  db.from("catalog_merchants").select("id,name,website_url,status").order("created_at",{ascending:false}).limit(100),
- db.from("catalog_products").select("id,title,slug,description,image_url,category_id,status").order("created_at",{ascending:false}).limit(100),
- db.from("catalog_offers").select("id,affiliate_url,price_cents,currency,product_id,merchant_id,status,verified_at,expires_at").order("created_at",{ascending:false}).limit(100),
+ db.from("catalog_products").select("id,title,slug,description,image_url,category_id,status",{count:"exact"}).order("created_at",{ascending:false}).order("id").range((productPage-1)*managementSize,productPage*managementSize-1),
+ db.from("catalog_offers").select("id,affiliate_url,price_cents,currency,product_id,merchant_id,status,verified_at,expires_at,product:catalog_products(title)",{count:"exact"}).order("created_at",{ascending:false}).order("id").range((offerPage-1)*managementSize,offerPage*managementSize-1),
  db.from("catalog_admin_events").select("id,entity_type,operation,created_at").order("created_at",{ascending:false}).limit(12)
  ]);
  const [cats,merch,prod,offs,aud]=results;
  const hasError=results.some(r=>r.error);
- const categories=(cats.data||[]) as Category[], merchants=(merch.data||[]) as Merchant[],products=(prod.data||[]) as Product[],offers=(offs.data||[]) as Offer[],audit=(aud.data||[]) as Audit[];
- const params=await searchParams;
+ const categories=(cats.data||[]) as Category[], merchants=(merch.data||[]) as Merchant[],products=(prod.data||[]) as Product[],offers=(offs.data||[]) as unknown as Offer[],audit=(aud.data||[]) as Audit[];
  return <main className="dw-admin dw-admin-command"><div className="dw-admin-shell">
   <div className="dw-admin-top"><div><p className="dw-admin-kicker">DEALWOVO / PRIVATE BACK OFFICE</p><h1>Dealwovo Command Center</h1>
    <p className="dw-admin-muted">Welcome, {user.email}. Role: {admin.role}.</p></div>
@@ -45,8 +52,8 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
    <section><h2>Quality & merchandising</h2><Link href="/admin/quality">Offer quality ↗</Link><Link href="/admin/deals">Deal evaluation ↗</Link>{admin.role==="owner"&&<Link href="/admin/deals/daily">Daily deal review ↗</Link>}</section>
    <section><h2>Growth & revenue</h2><Link href="/admin/marketing">Marketing Agent Studio ↗</Link>{admin.role==="owner"&&<><Link href="/admin/launch">Commercial readiness ↗</Link><Link href="/admin/marketing/revenue">Financial Command Center ↗</Link></>}</section>
   </nav>
-  <details className="dw-owner-management" open={admin.role!=="owner"}><summary>Catalog management</summary><p className="dw-admin-muted">All new entries begin as drafts. Lists show up to 100 recent records each.</p>
-  <div className="dw-admin-stats"><div><span>{cats.error?"Unavailable":categories.length}</span><strong>Categories</strong></div><div><span>{merch.error?"Unavailable":merchants.length}</span><strong>Merchants</strong></div><div><span>{prod.error?"Unavailable":products.length}</span><strong>Products</strong></div><div><span>{offs.error?"Unavailable":offers.length}</span><strong>Offers</strong></div></div>
+  <details id="catalog-management" className="dw-owner-management" open={admin.role!=="owner"||params.products!==undefined||params.offers!==undefined}><summary>Catalog management</summary><p className="dw-admin-muted">All new entries begin as drafts. Products and offers are paginated independently; select a product page to create an offer for a product on that page. Category and retailer selectors show up to 100 recent records.</p>
+  <div className="dw-admin-stats"><div><span>{cats.error?"Unavailable":categories.length}</span><strong>Categories</strong></div><div><span>{merch.error?"Unavailable":merchants.length}</span><strong>Merchants</strong></div><div><span>{prod.error?"Unavailable":prod.count??"Unavailable"}</span><strong>Products</strong></div><div><span>{offs.error?"Unavailable":offs.count??"Unavailable"}</span><strong>Offers</strong></div></div>
   <div className="dw-admin-grid">
    <section className="dw-admin-panel"><h2>1. Categories</h2><p>Create a draft department. Publish it only when ready.</p>
     <form action={createCategoryAction} className="dw-admin-form"><label>Category name<input name="name" placeholder="Technology" minLength={2} maxLength={100} required/></label><label>URL slug<input name="slug" placeholder="technology" pattern="[a-z0-9]+(-[a-z0-9]+)*" required/></label><button type="submit">Add draft category</button></form>
@@ -61,7 +68,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
      <label>Category<select name="category_id" required defaultValue=""><option value="" disabled>Select a category</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
      <label>Description<textarea name="description" rows={3} maxLength={3000}/></label><label>Licensed HTTPS image URL<input name="image_url" type="url" placeholder="https://..."/></label>
      <button type="submit" disabled={!categories.length}>Add draft product</button></form>
-    <div className="dw-admin-rows">{products.map(p=><details className="dw-admin-detail" key={p.id}><summary>{p.title} · {p.status}</summary>
+    <ManagementPager kind="products" page={productPage} other={offerPage} total={prod.count}/><div className="dw-admin-rows">{products.map(p=><details className="dw-admin-detail" key={p.id}><summary>{p.title} · {p.status}</summary>
       <form action={updateProductAction} className="dw-admin-form"><input type="hidden" name="id" value={p.id}/><label>Title<input name="title" defaultValue={p.title} minLength={3} maxLength={180} required/></label>
       <label>Description<textarea name="description" defaultValue={p.description} rows={2} maxLength={3000}/></label>
       <label>Image URL<input name="image_url" type="url" defaultValue={p.image_url||""}/></label><button type="submit">Save product changes</button></form>
@@ -74,7 +81,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
     <label>Approved affiliate HTTPS URL<input name="affiliate_url" type="url" maxLength={2000} required placeholder="https://..."/></label>
     <label>Verified USD price (optional)<input name="price_usd" inputMode="decimal" placeholder="49.99" pattern="[0-9]+(\.[0-9]{1,2})?"/></label>
     <button type="submit" disabled={!products.length||!merchants.length}>Create draft offer</button></form>
-    <div className="dw-admin-rows">{offers.map(o=><details key={o.id} className="dw-admin-detail"><summary>{products.find(p=>p.id===o.product_id)?.title||"Product"} · {o.status}</summary>
+    <ManagementPager kind="offers" page={offerPage} other={productPage} total={offs.count}/><div className="dw-admin-rows">{offers.map(o=><details key={o.id} className="dw-admin-detail"><summary>{o.product?.title||o.product_id} · {o.status}</summary>
       <form action={updateOfferAction} className="dw-admin-form"><input type="hidden" name="id" value={o.id}/><label>Affiliate destination<input type="url" name="affiliate_url" defaultValue={o.affiliate_url} required/></label>
       <label>USD price (optional)<input name="price_usd" inputMode="decimal" defaultValue={o.price_cents===null?"":(o.price_cents/100).toFixed(2)}/></label>
       <button type="submit">Save edits (resets verification)</button></form>

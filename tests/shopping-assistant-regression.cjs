@@ -47,11 +47,11 @@ const scaled=Array.from({length:500},(_,i)=>offer("fixture-"+i,4999,i===499?"Wir
 assert.deepEqual(r(scaled,plan,now).map(x=>x.offer.id),["fixture-499"]);
 assert.equal(r(scaled.slice(0,100),plan,now).length,0);
 const ui=fs.readFileSync("app/assistant/shopping-assistant.tsx","utf8");
-assert.ok(ui.includes("latest 500 eligible general catalog offers"));
-assert.ok(fs.readFileSync("app/assistant/page.tsx","utf8").includes("getAssistantOffers(500)"));
+assert.ok(ui.includes("20,000 offers per request"));
+assert.ok(fs.readFileSync("app/assistant/page.tsx","utf8").includes("catalog_categories"));
 assert.ok(ui.includes("lowestRecordedCents"));
 assert.ok(ui.includes("Shipping and tax are not included."));
-assert.ok(ui.includes("router.refresh()"));
+assert.ok(ui.includes("searchAssistant(r)"));
 assert.ok(ui.includes("<CompareToggle id={a.id}"));
 console.log("PASS concierge comparison: matching product alternatives, price evidence, strict budget and expiry");
 console.log("PASS shopping assistant: natural-language upper bounds, exact keyword matches, no budget widening, expiry, deduplication and no-match handling");

@@ -1,12 +1,13 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process"),{performance}=require("node:perf_hooks");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-scale-"));
 (async()=>{try{
- cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/catalog/import-queue.ts","src/lib/catalog/shopping-assistant.ts","src/lib/catalog/awin-feed-batches.ts","src/lib/marketing/monthly-finance.ts"],{stdio:"inherit"});
+ cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--rootDir","src/lib","--outDir",dir,"src/lib/catalog/import-queue.ts","src/lib/catalog/assistant-inventory.ts","src/lib/catalog/shopping-assistant.ts","src/lib/catalog/awin-feed-batches.ts","src/lib/marketing/monthly-finance.ts"],{stdio:"inherit"});
  const {importQueuePage,importQueueHref,importQueueSize}=require(path.join(dir,"catalog/import-queue.js"));
  const {planShopping,recommendOffers}=require(path.join(dir,"catalog/shopping-assistant.js"));
  const {prepareAwinBatches}=require(path.join(dir,"catalog/awin-feed-batches.js"));
  const {parseAwinCSV}=require(path.join(dir,"catalog/awin-feed.js"));
- const {completeRows,aggregateMonths}=require(path.join(dir,"marketing/monthly-finance.js"));
+ const {completeRows,aggregateMonths,decodeMonthlyFinance}=require(path.join(dir,"marketing/monthly-finance.js"));
+ const {scanAssistantInventory}=require(path.join(dir,"catalog/assistant-inventory.js"));
  const q=planShopping({need:"headphones under $50",category:"all",maxBudget:"",purpose:"self"});
  const now=Date.parse("2026-12-21T12:00:00Z");
  const date="2026-12-21";
@@ -39,6 +40,16 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-scale-"));
  const rows=await completeRows(async(from,to)=>({data:ledger.slice(from,to+1),count:ledger.length,error:null}));
  assert.equal(rows.length,10000);const months=aggregateMonths(date,rows,[]);assert.equal(months.at(-1).paid,500000n);assert.equal(months.at(-1).pending,0n);assert.equal(months.at(-1).transactions,5000);
  assert.equal(await completeRows(async()=>({data:[],count:10001,error:null})),null);
+ const full=Array.from({length:10000},(_,i)=>offer(String(i).padStart(6,"0"),i,{product:{...offer(i,i).product,title:i===9999?"Fixture headphones":"Fixture kitchen organizer"}}));
+ let pages=0;const scan=await scanAssistantInventory(async(after,size)=>{const rest=full.filter(o=>after===null||o.id>after);pages++;return {data:rest.slice(0,size),count:rest.length,error:null};},q,now);
+ assert.equal(scan.count,1);assert.equal(scan.offers[0].product.id,"product-9999");assert.equal(pages,20);
+ assert.equal(await scanAssistantInventory(async()=>({data:[],count:20001,error:null}),q,now),null);
+ assert.equal(await scanAssistantInventory(async()=>({data:[],count:10000,error:null}),q,now),null);
+ const entries=months.map(m=>({...m,pending:String(m.pending),approved:String(m.approved),paid:String(m.paid),expenses:String(m.expenses)}));
+ assert.equal(decodeMonthlyFinance(date,entries).at(-1).paid,500000n);
+ entries[11].paid="12345678901234567890";assert.equal(decodeMonthlyFinance(date,entries).at(-1).paid,12345678901234567890n);
+ entries[11].paid="-1";assert.equal(decodeMonthlyFinance(date,entries),null);
+ console.log("PASS server catalog traversal: last of 10000 identities, 20 pages, incomplete and over-cap fail closed; exact server financial response validation");
  console.log("PASS synthetic financial scale: 10000 ledger revisions, 5000 distinct transactions, exact totals, fail closed above cap");
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});
