@@ -45,13 +45,22 @@ export function recommendOffers(offers:readonly AssistantOffer[],plan:Extract<Pl
   return [{offer:o,score,reasons}];
  }).sort((a,b)=>b.score-a.score||Date.parse(b.offer.verified_at)-Date.parse(a.offer.verified_at)||a.offer.id.localeCompare(b.offer.id));
  // One recommendation per product; alternatives remain available on product detail.
- const seen=new Set<string>();
- return result.filter(r=>{if(seen.has(r.offer.product.id))return false;seen.add(r.offer.product.id);return true;}).map(r=>{
+ const groups=new Map<string,typeof result>();
+ for(const match of result){
+  const key=match.offer.product.id,group=groups.get(key);
+  if(group)group.push(match);else groups.set(key,[match]);
+ }
+ return Array.from(groups.values(),group=>{
+  const [r,...rest]=group;
   // Preserve relevance order. Compare only current matching offers for the exact same catalog product.
-  const alternatives=result.filter(a=>a.offer.product.id===r.offer.product.id&&a.offer.id!==r.offer.id).map(a=>a.offer);
-  const comparable=[r.offer,...alternatives].filter(o=>o.currency==="USD"&&typeof o.price_cents==="number"&&Number.isSafeInteger(o.price_cents)&&o.price_cents>0);
-  const lowest=comparable.length>=2?Math.min(...comparable.map(o=>o.price_cents!)):null;
-  return {...r,alternatives,lowestRecordedCents:lowest,comparableCount:comparable.length};
+  const alternatives=rest.filter(a=>a.offer.id!==r.offer.id).map(a=>a.offer);
+  let comparableCount=0,lowest=Infinity;
+  for(const o of [r.offer,...alternatives]){
+   if(o.currency==="USD"&&typeof o.price_cents==="number"&&Number.isSafeInteger(o.price_cents)&&o.price_cents>0){
+    comparableCount++;lowest=Math.min(lowest,o.price_cents);
+   }
+  }
+  return {...r,alternatives,lowestRecordedCents:comparableCount>=2?lowest:null,comparableCount};
  });
 }
 

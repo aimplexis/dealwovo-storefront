@@ -4,6 +4,7 @@ import {redirect} from "next/navigation";
 import {createSupabaseServer} from "../../../src/lib/supabase/server";
 import {createFeedSourceAction,authorizeFeedSourceAction,stageFeedCSVAction,quickStageProductAction,convertFeedCandidateAction,rejectFeedCandidateAction,disableFeedSourceAction} from "./actions";
 import {suggestExistingCategory,suggestDepartment} from "../../../src/lib/catalog/category-suggestions";
+import {importQueuePage,importQueueHref,importQueueSize} from "../../../src/lib/catalog/import-queue";
 import {suggestSlug} from "../../../src/lib/catalog/quick-import";
 import "../admin.css";
 import "./imports.css";
@@ -11,15 +12,18 @@ export const dynamic="force-dynamic";
 export const metadata={title:"Private Affiliate Import Queue | Dealwovo",robots:{index:false,follow:false}};
 type Source={id:string;name:string;provider:string;status:string;authorization_note:string;awin_merchant_id:string|null};
 type Candidate={id:string;external_product_id:string;title:string;category_hint:string;price_cents:number|null;status:string;batch_id:string;batch:{source_id:string}|null};
-export default async function ImportDashboard({searchParams}:{searchParams:Promise<{error?:string;success?:string}>}){
+export default async function ImportDashboard({searchParams}:{searchParams:Promise<{error?:string;success?:string;page?:string;status?:string}>}){
  const db=await createSupabaseServer();if(!db)redirect("/admin/login?status=setup");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/admin/login");
  const {data:member}=await db.from("catalog_admins").select("role").eq("user_id",user.id).maybeSingle();
  if(!member||!["owner","editor"].includes(member.role))redirect("/admin/login?status=denied");
+ const params=await searchParams,queue=importQueuePage(params.page,params.status);
+ const candidateQuery=db.from("catalog_feed_candidates").select("id,external_product_id,title,category_hint,price_cents,status,batch_id,batch:catalog_feed_batches(source_id)",{count:"exact"});
+ if(queue.status!=="all")candidateQuery.eq("status",queue.status);
  const [sourcesResult,batchesResult,candidatesResult,categoriesResult,merchantsResult]=await Promise.all([
  db.from("catalog_feed_sources").select("id,name,provider,status,authorization_note,awin_merchant_id").order("created_at",{ascending:false}).limit(100),
  db.from("catalog_feed_batches").select("id,source_id,row_count,created_at").order("created_at",{ascending:false}).limit(30),
- db.from("catalog_feed_candidates").select("id,external_product_id,title,category_hint,price_cents,status,batch_id,batch:catalog_feed_batches(source_id)").order("created_at",{ascending:false}).limit(100),
+ candidateQuery.order("created_at",{ascending:false}).order("id",{ascending:false}).range(queue.from,queue.to),
  db.from("catalog_categories").select("id,name").order("name").limit(100),
  db.from("catalog_merchants").select("id,name").order("name").limit(100)
  ]);
@@ -28,18 +32,25 @@ export default async function ImportDashboard({searchParams}:{searchParams:Promi
  const candidates=(candidatesResult.data||[]) as unknown as Candidate[];
  const categories=(categoriesResult.data||[]) as {id:string;name:string}[];
  const merchants=(merchantsResult.data||[]) as {id:string;name:string}[];
- const params=await searchParams;
+ const count=candidatesResult.count;
+ const hasNext=typeof count==="number"&&queue.to+1<count;
  return <main className="dw-admin dw-import">
   <div className="dw-admin-shell">
    <Link href="/admin" className="dw-import-back">← Catalog Command Center</Link>
    <p className="dw-admin-kicker">DEALWOVO / CONTROLLED PRODUCT INGESTION</p><h1>Affiliate Import Studio</h1>
    <p className="dw-admin-muted">Stage licensed affiliate product data, review every candidate, and convert approved candidates into <strong>draft</strong> listings. Nothing imports directly to the public shop.</p>
-   {broken?<div role="alert" className="dw-admin-warning">Import tables are unavailable. Apply the Phase 4B migration before using this page.</div>:null}
+   {broken?<div role="alert" className="dw-admin-warning">Import data is unavailable or incomplete. Retry before staging or reviewing products.</div>:null}
    {params.error?<div role="alert" className="dw-admin-warning">{params.error}</div>:null}
    {params.success?<p role="status" className="dw-admin-success">{params.success}</p>:null}
    <section className="dw-admin-panel"><h2>Start here — connect later</h2><p><Link href="/admin/imports/connect">Connect an affiliate partner ↗</Link></p><p>No account keys or product feed needed to set up Dealwovo. Register a draft source now, document actual permission after approval, then add products. Never enter passwords, API secrets or private feed download URLs in these forms.</p><nav className="dw-admin-actions" aria-label="Affiliate setup shortcuts"><a href="https://affiliate-program.amazon.com/" target="_blank" rel="noopener noreferrer">Amazon Associates ↗</a><a href="https://www.awin.com/us" target="_blank" rel="noopener noreferrer">Awin ↗</a><a href="#register-source">Register a partner</a><a href="#quick-product">Add a product</a><a href="#bulk-feed">Import CSV</a><a href="#review-queue">Review queue</a></nav><p>Amazon has a dedicated direct-link workflow. <Link href="/admin/imports/amazon">Open Amazon Quick Setup ↗</Link> · <Link href="/admin/imports/awin">Open Awin Quick Setup ↗</Link></p></section>
    <div className="dw-import-steps"><span><b>01</b> Register source</span><span><b>02</b> Confirm rights</span><span><b>03</b> Upload CSV</span><span><b>04</b> Review & convert to draft</span></div>
-   {!broken&&<BulkPreparation categories={categories} items={candidates.filter(c=>c.status==="staged"&&sources.some(s=>s.id===c.batch?.source_id&&s.status==="authorized"&&s.provider!=="amazon")).map(c=>{const source=sources.find(s=>s.id===c.batch?.source_id)!;return {id:c.id,title:c.title,price:c.price_cents===null?"Not supplied":"$"+(c.price_cents/100).toFixed(2),source:source.name,category:suggestExistingCategory(c.title,c.category_hint,categories)?.id??"",merchant:source.awin_merchant_id??"",slug:suggestSlug(c.title,c.id),bound:!!source.awin_merchant_id,merchantOptions:merchants.filter(m=>!source.awin_merchant_id||m.id===source.awin_merchant_id)};})}/>}
+   <section id="queue-navigation" className="dw-admin-panel" aria-label="Import review queue navigation">
+    <h2>Review queue</h2>
+    <form method="get" action="/admin/imports" className="dw-admin-form"><label>Candidate status<select name="status" defaultValue={queue.status}><option value="staged">Awaiting review</option><option value="all">All candidates</option><option value="converted">Converted</option><option value="rejected">Rejected</option></select></label><button type="submit">Filter queue</button></form>
+    {!broken&&typeof count==="number"&&<p role="status">{count===0?"No candidates in this filter.":candidates.length===0?"No candidates on this page.":`Showing ${queue.from+1}–${queue.from+candidates.length} of ${count} candidates.`}</p>}
+    {!broken&&<nav className="dw-admin-actions" aria-label="Candidate pages">{queue.page>1&&<Link href={importQueueHref(1,queue.status)}>First page</Link>}{queue.page>1&&<Link href={importQueueHref(queue.page-1,queue.status)}>Previous {importQueueSize}</Link>}<span>Page {queue.page}</span>{hasNext&&<Link href={importQueueHref(queue.page+1,queue.status)}>Next {importQueueSize} ↗</Link>}</nav>}
+   </section>
+   {!broken&&<BulkPreparation key={queue.status+":"+queue.page+":"+candidates.map(c=>c.id).join(",")} categories={categories} items={candidates.filter(c=>c.status==="staged"&&sources.some(s=>s.id===c.batch?.source_id&&s.status==="authorized"&&s.provider!=="amazon")).map(c=>{const source=sources.find(s=>s.id===c.batch?.source_id)!;return {id:c.id,title:c.title,price:c.price_cents===null?"Not supplied":"$"+(c.price_cents/100).toFixed(2),source:source.name,category:suggestExistingCategory(c.title,c.category_hint,categories)?.id??"",merchant:source.awin_merchant_id??"",slug:suggestSlug(c.title,c.id),bound:!!source.awin_merchant_id,merchantOptions:merchants.filter(m=>!source.awin_merchant_id||m.id===source.awin_merchant_id)};})}/>}
    <div className="dw-admin-grid">
     <section id="register-source" className="dw-admin-panel"><h2>1. Register affiliate feed</h2><p>Do not claim authorization without written program or retailer permission.</p>
      <form action={createFeedSourceAction} className="dw-admin-form"><label>Source name<input name="name" required minLength={3} maxLength={120} placeholder="My approved partner program"/></label>
@@ -70,7 +81,7 @@ export default async function ImportDashboard({searchParams}:{searchParams:Promi
       </form>
      </section>
     <section id="review-queue" className="dw-admin-panel"><h2>4. Import queue</h2><p>Review candidate details, then choose the existing category and merchant. Promotion creates only drafts.</p>
-      {candidates.length===0?<p>No candidates staged yet.</p>:<div className="dw-admin-rows">{candidates.map(c=><details className="dw-admin-detail" key={c.id}><summary>{c.title} · {c.status}</summary>
+      {broken?<p role="alert">Review queue unavailable.</p>:candidates.length===0?<p>No candidates on this page.</p>:<div className="dw-admin-rows">{candidates.map(c=><details className="dw-admin-detail" key={c.id}><summary>{c.title} · {c.status}</summary>
        <p><strong>External ID:</strong> {c.external_product_id}</p><p><strong>Category hint:</strong> {c.category_hint||"None"}</p>
        <p><strong>Supplied price:</strong> {c.price_cents===null?"Not supplied":"$"+(c.price_cents/100).toFixed(2)} (unverified)</p>
        {c.status==="staged"?<>

@@ -1,3 +1,4 @@
+import {taskWorkflow} from "./growth-overseer";
 // Read-only workforce coordination. No task here authorizes execution or publication.
 export type DiscoverySnapshot={authorizedSources:number|null;eligibleCandidates:number|null;eligibleOffers:number|null;attentionOffers:number|null;researchOpportunities:number|null;reviewedDemand:number|null;evidenceRecords:number|null};
 export type Handoff={key:string;role:string;priority:number;status:"blocked"|"review"|"available";detail:string;href:string;execution:"human_only"};
@@ -21,8 +22,8 @@ export function commercePriority(s:DiscoverySnapshot):{key:string;title:string;r
  const sources=count(s.authorizedSources),candidates=count(s.eligibleCandidates),offers=count(s.eligibleOffers),attention=count(s.attentionOffers);
  if([sources,candidates,offers,attention].some(v=>v===null))return {key:"evidence",title:"Restore commercial evidence",reason:"One or more critical reports are unavailable. Do not infer readiness or zero inventory.",href:"/admin/launch/overseer"};
  if(attention!>0)return {key:"quality",title:"Review catalog exceptions",reason:"Expired, blocked or expiring offers require review before promotion.",href:"/admin/quality"};
- if(sources===0)return {key:"authorization",title:"Obtain authorized seller access",reason:"No authorized source is recorded. Internal drafting cannot substitute for genuine purchasing opportunities.",href:"/admin/imports/connect"};
- if(offers===0&&candidates===0)return {key:"intake",title:"Stage authorized products",reason:"A source is recorded but no eligible staged candidates or offers are reported.",href:"/admin/discovery"};
+ if(sources===0)return {key:"authorization",title:"Obtain authorized seller access",reason:"No authorized source is recorded. Internal drafting cannot substitute for genuine purchasing opportunities.",href:taskWorkflow("source_access","sourcing")!};
+ if(offers===0&&candidates===0)return {key:"intake",title:"Stage authorized products",reason:"A source is recorded but no eligible staged candidates or offers are reported. Use the existing import studio to stage a permitted feed.",href:taskWorkflow("catalog_pilot","sourcing")!};
  if(offers===0)return {key:"evaluation",title:"Review staged products",reason:"Candidates exist but no database-eligible offers are reported. Verify rights, safety and seller destinations.",href:"/admin/discovery"};
  return {key:"conversion",title:"Verify shopping and referral readiness",reason:"Eligible offers are reported. Verify distinct products, seller destinations, release approvals and actual referral evidence before scaling campaigns.",href:"/admin/marketing/revenue/attribution"};
 }

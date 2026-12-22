@@ -23,7 +23,7 @@ assert.equal(c("internal","publish","ready",0,null,now,2),false);
 assert.equal(commercePriority(empty).key,"authorization");
 assert.equal(commercePriority(unknown).key,"evidence");
 assert.equal(commercePriority(populated).key,"quality");
-assert.equal(commercePriority({...empty,authorizedSources:1}).key,"intake");
+assert.equal(commercePriority({...empty,authorizedSources:1}).key,"intake");assert.equal(commercePriority({...empty,authorizedSources:1}).href,taskWorkflow("catalog_pilot","sourcing"));assert.equal(commercePriority(empty).href,taskWorkflow("source_access","sourcing"));
 assert.equal(commercePriority({...empty,authorizedSources:1,eligibleCandidates:1}).key,"evaluation");
 assert.equal(commercePriority({...populated,attentionOffers:0}).key,"conversion");
 for(const key of ["authorizedSources","eligibleCandidates","eligibleOffers","attentionOffers"])for(const invalid of [null,-1,1.5,NaN,Infinity])assert.equal(commercePriority({...populated,[key]:invalid}).key,"evidence");
