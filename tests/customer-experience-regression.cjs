@@ -34,9 +34,10 @@ assert.equal(guide.applyConciergeKeyword({...request,need:"not wireless"},"cable
 assert.equal(guide.applyConciergeKeyword({...request,need:"Headphones",maxBudget:"50"},"cable organizer").request.maxBudget,"50.00");
 const offer={price_cents:3999,currency:"USD",verified_at:"2026-11-24T00:00:00Z",product:{category:{slug:"electronics"}}};
 assert.equal(evidence.recommendationEvidence(offer,["Matches keywords"]).priceKnown,true);
-for(const price_cents of [null,-1,1.5,NaN])assert.equal(evidence.recommendationEvidence({...offer,price_cents},[]).priceKnown,false);
+for(const price_cents of [null,0,-1,1.5,NaN])assert.equal(evidence.recommendationEvidence({...offer,price_cents},[]).priceKnown,false);
 assert.equal(evidence.recommendationEvidence({...offer,currency:"EUR"},[]).priceKnown,false);
 assert.ok(evidence.buyingChecks("electronics").some(x=>x.includes("compatibility")));
+for(const [canonical,legacy] of [["beauty","beauty-personal-care"],["office","office-productivity"],["toys","toys-games"]])assert.deepEqual(evidence.buyingChecks(canonical),evidence.buyingChecks(legacy));
 assert.ok(evidence.buyingChecks("__proto__").some(x=>x.includes("exact variant")));
 assert.equal(discovery.weeklyEdits.length,7);
 assert.equal(new Set(discovery.weeklyEdits.map(e=>e.title)).size,7);
@@ -142,6 +143,18 @@ console.log("PASS featured price signals: same offer, matching current price, mi
 console.log("PASS featured showcase: existing verified catalog, five-product cap, honest label and empty state");
 assert.deepEqual(prefs.preferredShopPaths({interests:["tech","coffee","unknown","tech"],budget:"50"}).map(p=>p.href),["/shop?category=electronics&budget=50#verified-offers","/shop?category=kitchen&budget=50#verified-offers"]);
 assert.deepEqual(prefs.preferredShopPaths(prefs.emptyPreferences()),[]);
+const handoffs=prefs.preferredShopPaths({interests:["tech","coffee"],budget:"50"});
+const assistant=require(path.join(dir,"shopping-assistant.js"));
+for(const [i,category] of ["electronics","kitchen"].entries()){
+ const url=new URL(handoffs[i].assistantHref,"https://fixture.invalid");
+ const plan=assistant.planShopping(assistant.assistantInitialRequest(Object.fromEntries(url.searchParams)));
+ assert.equal(plan.ok,true);assert.equal(plan.category,category);assert.equal(plan.maxCents,4999);
+}
+assert.equal(prefs.preferredShopPaths({interests:["travel"],budget:"150plus"})[0].assistantHref,null);
+assert.equal(prefs.preferredShopPaths({interests:["travel"],budget:"all"})[0].assistantHref,"/assistant?q=&category=travel&budget=all#assistant-form");
+assert.ok(fs.readFileSync("src/components/PersonalDiscovery.tsx","utf8").includes("preferredShopPaths(prefs)"));
+assert.ok(fs.readFileSync("src/components/MerchandisingRail.tsx","utf8").includes("recordedUsdPriceKnown(o)"));
+
 assert.equal(prefs.preferredShopPaths({interests:["travel"],budget:"invalid"})[0].href,"/shop?category=travel&budget=all#verified-offers");
 const wishlistView=fs.readFileSync("app/wishlist/wishlist-view.tsx","utf8");
 assert.ok(wishlistView.includes("preferredShopPaths(prefs)"));

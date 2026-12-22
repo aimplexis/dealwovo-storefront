@@ -1,3 +1,4 @@
+import {assistantSearchHref} from "./shopping-assistant";
 export const interests=[
  {id:"tech",label:"Technology",href:"/lifestyle#tech",description:"Useful device accessories and technology ideas."},
  {id:"home",label:"Home & living",href:"/lifestyle#home",description:"Comfort and organization for everyday life."},
@@ -22,5 +23,5 @@ export function discoveryPaths(p:Preferences){return interests.filter(i=>p.inter
 export function preferredShopPaths(p:Preferences){
  const safe=readPreferences(JSON.stringify(p));
  const categories:Record<string,string>={tech:"electronics",home:"home",coffee:"kitchen",care:"beauty",travel:"travel",social:"toys"};
- return discoveryPaths(safe).map(i=>({id:i.id,label:i.label,href:"/shop?"+new URLSearchParams({category:categories[i.id],budget:safe.budget}).toString()+"#verified-offers"}));
+ return discoveryPaths(safe).map(i=>({id:i.id,label:i.label,href:"/shop?"+new URLSearchParams({category:categories[i.id],budget:safe.budget}).toString()+"#verified-offers",assistantHref:assistantSearchHref("",categories[i.id],safe.budget)}));
 }
