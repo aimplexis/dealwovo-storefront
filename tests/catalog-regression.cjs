@@ -8,11 +8,24 @@ const out=mkdtempSync(join(tmpdir(),"dealwovo-tests-"));
 let passed=0;
 function check(name,fn){fn();passed++;console.log("PASS "+name);}
 try{
- execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2020","--module","commonjs","--strict","--skipLibCheck","--outDir",out,"src/lib/catalog/feed-csv.ts","src/lib/catalog/awin-feed.ts","src/lib/catalog/quality.ts","src/lib/catalog/deal-evaluation.ts"],{stdio:"inherit"});
+ execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2020","--module","commonjs","--strict","--skipLibCheck","--outDir",out,"src/lib/catalog/feed-csv.ts","src/lib/catalog/awin-feed.ts","src/lib/catalog/quality.ts","src/lib/catalog/deal-evaluation.ts","src/lib/catalog/offer-approval.ts"],{stdio:"inherit"});
  const {validExternalHttps,parseFeedCSV,readCsvRows}=require(join(out,"feed-csv.js"));
  const {parseAwinCSV}=require(join(out,"awin-feed.js"));
  const {buildQualityReport}=require(join(out,"quality.js"));
  const {evaluateDeals}=require(join(out,"deal-evaluation.js"));
+ const {hasAuthorizedOfferSource,parseOfferVerificationExpiry}=require(join(out,"offer-approval.js"));
+ check("approval requires unique converted identity and active source",()=>{
+  const link={status:"converted",converted_product_id:"p",batch:{source:{status:"authorized"}}};
+  assert.equal(hasAuthorizedOfferSource([link],"p"),true);
+  for(const rows of [null,[],[link,link],[{...link,status:"staged"}],[{...link,converted_product_id:"other"}],[{...link,batch:{source:{status:"disabled"}}}],[{...link,batch:null}]])assert.equal(hasAuthorizedOfferSource(rows,"p"),false);
+ });
+ check("approval expiry validates UTC and calendar dates",()=>{
+  const now=Date.parse("2026-12-21T12:00:00Z");
+  assert.equal(parseOfferVerificationExpiry("2026-12-21T12:05",now),now+300000);
+  for(const value of ["2026-12-21T12:04","2027-01-21T12:00","2026-12-21T13:00Z","2026-12-21T24:00","2027-02-30T13:00",""])assert.equal(parseOfferVerificationExpiry(value,now),null);
+  assert.equal(parseOfferVerificationExpiry("2026-02-30T13:00",Date.parse("2026-02-27T12:00Z")),null);
+ });
+ check("raw malformed HTTPS and control characters rejected",()=>{for(const u of ["https:shop.example.com","https:/shop.example.com","https://shop.example.com/a\u0000","https://shop.example.com/a\u0001b","https://shop.example.com/a\u007f"])assert.equal(validExternalHttps(u),false)});
  const h="external_product_id,title,description,category_hint,image_url,affiliate_url,price_usd";
  const row=(id="1",price="19.99")=>id+',Test product,"One, two",Home,,https://shop.example.com/item,'+price;
  check("external HTTPS accepted",()=>assert.equal(validExternalHttps("https://shop.example.com/item?q=1"),true));

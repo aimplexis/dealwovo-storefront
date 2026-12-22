@@ -1,5 +1,9 @@
 import type {WishlistOffer} from "./wishlist";
 export type PriceChange={offerId:string;currentCents:number;currentVerifiedAt:string;previousCents:number;previousVerifiedAt:string};
+export function uniquePriceChange(changes:readonly PriceChange[],offerId:string):PriceChange|undefined{
+ const matches=changes.filter(c=>c.offerId===offerId);
+ return matches.length===1?matches[0]:undefined;
+}
 export const validTarget=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>0&&v<=100000000;
 export function parseTarget(text:string){const s=text.trim();if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(s))return null;const [w,f=""]=s.split(".");const n=Number(w)*100+Number(f.padEnd(2,"0"));return validTarget(n)?n:null;}
 export function priceWatch(offer:WishlistOffer,change:PriceChange|undefined,target:number|undefined,now:number){
@@ -23,7 +27,7 @@ export function reviewedPriceDrop(offer:WishlistOffer,change:PriceChange|undefin
  export function savedOpportunityPriority(offers:readonly WishlistOffer[],changes:readonly PriceChange[],target:number|undefined,now:number){
   let priority=0;
   for(const offer of offers){
-   const signal=priceWatch(offer,changes.find(c=>c.offerId===offer.id),target,now);
+   const signal=priceWatch(offer,uniquePriceChange(changes,offer.id),target,now);
    priority=Math.max(priority,signal.targetMet?2:signal.dropCents!==null?1:0);
   }
   return priority;

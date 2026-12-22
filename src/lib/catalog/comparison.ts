@@ -35,6 +35,11 @@ export function comparisonPrice(n:number|null,currency:string){
  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
 }
 
+/** A zero difference is known, not an unknown offer price. */
+export function comparisonDifferencePrice(n:number){
+ return n===0?"$0.00":comparisonPrice(n,"USD");
+}
+
 /** Compare only selected, current recorded prices; overall delivered value remains unknown. */
 export function selectedValueEvidence(offers:readonly AssistantOffer[],now:number){
  const current=Number.isFinite(now)?currentComparison(offers,offers.map(o=>o.id),now):[];

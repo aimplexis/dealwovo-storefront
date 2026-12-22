@@ -4,6 +4,8 @@ import {revalidatePath} from "next/cache";
 import {createSupabaseServer} from "../../src/lib/supabase/server";
 import {validExternalHttps as isHttps} from "../../src/lib/catalog/feed-csv";
 
+import {hasAuthorizedOfferSource,parseOfferVerificationExpiry} from "../../src/lib/catalog/offer-approval";
+
 const knownTables={category:"catalog_categories",merchant:"catalog_merchants",product:"catalog_products",offer:"catalog_offers"} as const;
 const states={category:["draft","published"],merchant:["draft","approved","disabled"],product:["draft","published","archived"],offer:["draft","approved","paused"]} as const;
 const uid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,8 +64,8 @@ export async function createProductAction(form:FormData){
 export async function updateProductAction(form:FormData){
  const {db}=await requireOwnerOrEditor();const id=input(form,"id"),title=input(form,"title"),description=input(form,"description"),image_url=input(form,"image_url");
  if(!uid.test(id)||title.length<3||title.length>180||description.length>3000||(image_url&&!isHttps(image_url)))err();
- const {error}=await db.from("catalog_products").update({title,description,image_url:image_url||null}).eq("id",id);
- if(error){console.error("Product edit failed",error.code);err()}
+ const {data:updated,error}=await db.from("catalog_products").update({title,description,image_url:image_url||null}).eq("id",id).select("id").maybeSingle();
+ if(error||!updated){console.error("Product edit failed",error?.code);err()}
  ok();
 }
 export async function createOfferAction(form:FormData){
@@ -82,8 +84,8 @@ export async function updateOfferAction(form:FormData){
  let price_cents:number|null=null;
  if(price!==""){if(!/^\d+(?:\.\d{1,2})?$/.test(price))err();price_cents=Math.round(Number(price)*100);if(!Number.isSafeInteger(price_cents))err()}
  // Editing a previously approved offer invalidates approval and verification.
- const {error}=await db.from("catalog_offers").update({affiliate_url,price_cents,status:"draft",verified_at:null,expires_at:null}).eq("id",id);
- if(error){console.error("Offer edit failed",error.code);err()}
+ const {data:updated,error}=await db.from("catalog_offers").update({affiliate_url,price_cents,status:"draft",verified_at:null,expires_at:null}).eq("id",id).select("id").maybeSingle();
+ if(error||!updated){console.error("Offer edit failed",error?.code);err()}
  ok();
 }
 export async function changeStatusAction(form:FormData){
@@ -95,16 +97,19 @@ export async function changeStatusAction(form:FormData){
    // Force a fresh human verification checkpoint before publishing.
    const confirmed=input(form,"verified")==="yes";
    const expiry=input(form,"expires_at");
-   const when=new Date(expiry).getTime();
-   if(!confirmed||!Number.isFinite(when)||when<Date.now()+300000||when>Date.now()+1000*60*60*24*30)err();
-   const {data:offer}=await db.from("catalog_offers").select("affiliate_url,price_cents,merchant_id,product_id").eq("id",id).single();
-   if(!offer||!isHttps(offer.affiliate_url))err();
-   const {error}=await db.from("catalog_offers").update({status:"approved",verified_at:new Date().toISOString(),expires_at:new Date(when).toISOString()}).eq("id",id);
-   if(error){console.error("Offer approval failed",error.code);err()}
+   const now=Date.now(),when=parseOfferVerificationExpiry(expiry,now);
+   if(!confirmed||when===null)return err();
+   const {data:offer,error:offerError}=await db.from("catalog_offers").select("affiliate_url,product_id,updated_at").eq("id",id).single();
+   if(offerError||!offer||!isHttps(offer.affiliate_url))return err();
+   const {data:links,error:linkError}=await db.from("catalog_feed_candidates").select("status,converted_product_id,batch:catalog_feed_batches!inner(source:catalog_feed_sources!inner(status))").eq("converted_offer_id",id).limit(2);
+   if(linkError)return err();
+   if(!hasAuthorizedOfferSource(links,offer.product_id))redirect("/admin?message=source-required");
+   const {data:updated,error}=await db.from("catalog_offers").update({status:"approved",verified_at:new Date(now).toISOString(),expires_at:new Date(when).toISOString()}).eq("id",id).eq("updated_at",offer.updated_at).select("id").maybeSingle();
+   if(error||!updated){console.error("Offer approval failed",error?.code);err()}
  }else{
    const update=kind==="offer"?{status,verified_at:null,expires_at:null}:{status};
-   const {error}=await db.from(table).update(update).eq("id",id);
-   if(error){console.error("Status update failed",error.code);err()}
+   const {data:updated,error}=await db.from(table).update(update).eq("id",id).select("id").maybeSingle();
+   if(error||!updated){console.error("Status update failed",error?.code);err()}
  }
  ok();
 }

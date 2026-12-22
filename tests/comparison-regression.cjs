@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),cp=require("node:child_process");
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),"dw-compare-"));
-try{cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,"src/lib/catalog/comparison.ts"],{stdio:"inherit"});const {parseComparison:p,toggleComparison:t,currentComparison:c,comparePrices:s,comparisonHref:h,comparisonPrice:price,selectedValueEvidence:value}=require(path.join(dir,"comparison.js"));
+try{cp.execFileSync(process.execPath,[require.resolve("typescript/bin/tsc"),"--target","ES2022","--module","commonjs","--strict","--skipLibCheck","--outDir",dir,"src/lib/catalog/comparison.ts"],{stdio:"inherit"});const {parseComparison:p,toggleComparison:t,currentComparison:c,comparePrices:s,comparisonHref:h,comparisonPrice:price,comparisonDifferencePrice:diff,selectedValueEvidence:value}=require(path.join(dir,"comparison.js"));
 const ids=Array.from({length:5},(_,i)=>"00000000-0000-4000-8000-00000000000"+(i+1));assert.deepEqual(p(ids.slice(0,4).join(",")),{ids:ids.slice(0,4),invalid:false});
 for(const invalid of [ids.join(","),ids[0]+","+ids[0],"../invalid",[ids[0]],ids[0]+","])assert.equal(p(invalid).invalid,true);
 assert.deepEqual(t(ids.slice(0,4),ids[4]),ids.slice(0,4));assert.deepEqual(t([ids[0]],ids[0]),[]);assert.deepEqual(t([],ids[0]),[ids[0]]);assert.equal(p(new URL(h(ids.slice(0,2)),"https://dealwovo.com").searchParams.get("offers")).invalid,false);
@@ -18,5 +18,6 @@ assert.equal(value([a,{...b,price_cents:1000}],now)[1].recordedDifferenceCents,0
 
 for(const n of [null,0,-1,1.5,NaN,Infinity])assert.equal(price(n,"USD"),"See retailer price");
 assert.equal(price(1000,"EUR"),"See retailer price");assert.equal(price(1000,"USD"),"$10.00");
+assert.equal(diff(0),"$0.00");assert.equal(diff(300),"$3.00");assert.equal(diff(-1),"See retailer price");
 const ui=fs.readFileSync("app/compare/comparison-view.tsx","utf8");assert.ok(ui.includes("if(ids.length)router.refresh()"));assert.ok(ui.includes("comparisonPrice as price"));console.log("PASS comparison: bounded IDs, selection, expiry, order, same-product USD comparison and unknown-price holds");
 }finally{fs.rmSync(dir,{recursive:true,force:true});}

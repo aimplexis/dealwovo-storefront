@@ -45,7 +45,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
    <div className="dw-admin-actions"><Link href="/shop">Public catalog ↗</Link><form action={signOutAction}><button type="submit" className="dw-admin-secondary">Sign out</button></form></div>
   </div>
   {hasError?<div role="alert" className="dw-admin-warning">One or more catalog reports are unavailable. Check database configuration and permissions before making changes; do not publish offers.</div>:null}
-  {params.message==="saved"?<p role="status" className="dw-admin-success">Changes saved.</p>:params.message==="failed"?<p role="alert" className="dw-admin-warning">The change was not saved. Check data, permissions, uniqueness, or approved-offer requirements.</p>:null}
+  {params.message==="saved"?<p role="status" className="dw-admin-success">Changes saved.</p>:params.message==="source-required"?<p role="alert" className="dw-admin-warning">Offer approval requires an authorized affiliate source and a matching converted product. Use <a href="/admin/imports">Import Studio</a> to onboard eligible offers.</p>:params.message==="failed"?<p role="alert" className="dw-admin-warning">The change was not saved. Check data, permissions, uniqueness, or approved-offer requirements.</p>:null}
   {admin.role==="owner"&&<OwnerCommandCenter db={db}/>}
   <nav className="dw-owner-navigation" aria-label="Administration workflows">
    <section><h2>Products & partners</h2><Link href="/admin/imports/connect">Partner authorization ↗</Link><Link href="/admin/imports">Affiliate imports ↗</Link><Link href="/admin/discovery">Product discovery ↗</Link>{admin.role==="owner"&&<Link href="/admin/suppliers">Supplier intake ↗</Link>}</section>
@@ -75,7 +75,7 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
       <div className="dw-admin-inline">{p.status==="published"?<StatusButton kind="product" id={p.id} status="archived" label="Archive"/>:<StatusButton kind="product" id={p.id} status="published" label="Publish"/>}</div>
      </details>)}</div>
    </section>
-   <section className="dw-admin-panel"><h2>4. Affiliate offers</h2><p>Offers remain invisible until independently verified and explicitly approved.</p>
+   <section className="dw-admin-panel"><h2>4. Affiliate offers</h2><p>Offers need an authorized source, independent verification and explicit approval. Use the Import Studio for publishable offers; manually created offers are private drafts.</p>
     <form action={createOfferAction} className="dw-admin-form"><label>Product<select name="product_id" required defaultValue=""><option value="" disabled>Select product</option>{products.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
     <label>Retailer<select name="merchant_id" required defaultValue=""><option value="" disabled>Select retailer</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
     <label>Approved affiliate HTTPS URL<input name="affiliate_url" type="url" maxLength={2000} required placeholder="https://..."/></label>
@@ -87,9 +87,9 @@ export default async function AdminPage({searchParams}:{searchParams:Promise<{me
       <button type="submit">Save edits (resets verification)</button></form>
       {o.status==="approved"?<StatusButton kind="offer" id={o.id} status="paused" label="Pause offer"/>:<form action={changeStatusAction} className="dw-admin-verify"><input type="hidden" name="kind" value="offer"/><input type="hidden" name="id" value={o.id}/><input type="hidden" name="status" value="approved"/>
         <label><input type="checkbox" name="verified" value="yes" required/> I independently verified this retailer link, product, price (if shown), and availability.</label>
-        <label>Verification expiry (within 30 days)<input type="datetime-local" name="expires_at" required/></label><button type="submit">Approve verified offer</button>
+        <label>Verification expiry (UTC, within 30 days)<input type="datetime-local" name="expires_at" required/></label><button type="submit">Approve verified offer</button>
       </form>}
-      {o.verified_at?<small>Verified {new Date(o.verified_at).toLocaleDateString("en-US")} · expires {o.expires_at?new Date(o.expires_at).toLocaleString("en-US"):"missing"}</small>:null}
+      {o.verified_at?<small>Verified {new Date(o.verified_at).toLocaleString("en-US",{timeZone:"UTC",timeZoneName:"short"})} · expires {o.expires_at?new Date(o.expires_at).toLocaleString("en-US",{timeZone:"UTC",timeZoneName:"short"}):"missing"}</small>:null}
      </details>)}</div>
    </section>
   </div>
