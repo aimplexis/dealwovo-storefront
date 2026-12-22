@@ -1,0 +1,72 @@
+name: Offer source security and authenticated acceptance
+on:
+  push:
+    branches: [feature/security-acceptance-95b87b9]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  schema-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: dealwovo_rehearsal
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dealwovo_rehearsal"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reconstruct recorded application schema and rehearse the staged changes
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          psql_ci() { docker exec -i "$DB_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d dealwovo_rehearsal; }
+          psql_ci < tests/live-schema/bootstrap.sql
+          while IFS=$'\t' read -r hash file; do
+            echo "$hash  $file" | md5sum -c
+            # Scheduler runs are intentionally inert in this fixture.
+            sed '/^create extension if not exists pg_cron with schema pg_catalog;$/d' "$file" | psql_ci
+          done < tests/live-schema/manifest.tsv
+          psql_ci < docs/commerce/source-wide-identity.sql
+          psql_ci < docs/commerce/monthly-finance-scale.sql
+          psql_ci < docs/commerce/offer-source-authorization.sql
+          psql_ci < tests/live-schema/rehearsal.sql
+          psql_ci < tests/live-schema/offer-source-security.sql
+          echo "PASS 53 recorded migrations, actual application RLS and staged commercial protections"
+  authenticated-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: https://fixture.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: fixture-only-not-a-real-key
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.51.1 && npx playwright install --with-deps chromium
+      - name: Run authenticated browser acceptance with synthetic data
+        run: |
+          set -euo pipefail
+          export NODE_OPTIONS="--require=$PWD/tests/storefront-fixture-fetch.cjs"
+          npm run build
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 >/tmp/storefront-rehearsal.log 2>&1 &
+          server=$!
+          trap 'code=$?; kill "$server" 2>/dev/null || true; if [ "$code" -ne 0 ]; then cat /tmp/storefront-rehearsal.log; fi' EXIT
+          for i in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3001/api/health >/dev/null; then break; fi
+            sleep 1
+          done
+          env -u NODE_OPTIONS STOREFRONT_TEST_BASE=http://127.0.0.1:3001 node tests/storefront-populated-acceptance.cjs
+          echo "PASS authenticated synthetic owner/editor/visitor browser and shopping journeys"
