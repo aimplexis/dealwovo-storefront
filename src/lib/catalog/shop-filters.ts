@@ -1,3 +1,4 @@
+import {recordedUsdPriceKnown} from "./recommendation-evidence";
 export const budgets=["all","25","50","100","150plus"] as const;
 // Custom upper limits use integer cents; inclusive and exclusive limits remain distinct.
 export function preciseBudget(value:string,exclusive=false):string|null{
@@ -25,16 +26,23 @@ export function parseShopFilters(input:Record<string,string|string[]|undefined>)
  return {q:one("q").trim().slice(0,100),category:/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(category)&&category.length<=150?category:"all",budget,sort:sortOptions.find(x=>x===one("sort"))??"recent"};
 }
 type Offer={id:string;price_cents:number|null;currency:string;verified_at:string;product:{title:string;description:string;category:{slug:string;name:string}};merchant:{name:string}};
+/** Shared price boundaries for explicit filters and saved discovery preferences. */
+export function matchesShopBudget(o:{price_cents:number|null;currency:string},budget:Filters["budget"]){
+ if(budget==="all")return true;
+ if(budget==="invalid"||!recordedUsdPriceKnown(o))return false;
+ const limit=parsePreciseBudget(budget);
+ if(limit)return limit.exclusive?o.price_cents!<limit.cents:o.price_cents!<=limit.cents;
+ if(budget==="150plus")return o.price_cents!>=15000;
+ return ["25","50","100"].includes(budget)&&o.price_cents!<Number(budget)*100;
+}
 export function filterOffers<T extends Offer>(offers:readonly T[],f:Filters){
- const limit=parsePreciseBudget(f.budget);
  const words=f.q.toLowerCase().split(/\s+/).filter(Boolean);
- const validPrice=(o:Offer)=>o.currency==="USD"&&typeof o.price_cents==="number"&&Number.isSafeInteger(o.price_cents)&&o.price_cents>0;
+ const validPrice=recordedUsdPriceKnown;
  return offers.filter(o=>{
   if(f.category!=="all"&&o.product.category.slug!==f.category)return false;
   const text=[o.product.title,o.product.description,o.product.category.name,o.merchant.name].join(" ").toLowerCase();
   if(!words.every(w=>text.includes(w)))return false;
-  if(f.budget==="invalid")return false;
-  if(f.budget!=="all"&&(!validPrice(o)||(limit?(limit.exclusive?o.price_cents!>=limit.cents:o.price_cents!>limit.cents):f.budget==="150plus"?o.price_cents!<15000:o.price_cents!>=Number(f.budget)*100)))return false;
+  if(!matchesShopBudget(o,f.budget))return false;
   return true;
  }).sort((a,b)=>{
   if(f.sort==="price_low"||f.sort==="price_high"){

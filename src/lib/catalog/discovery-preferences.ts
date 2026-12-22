@@ -1,3 +1,4 @@
+import {matchesShopBudget,type Filters} from "./shop-filters";
 import {assistantSearchHref} from "./shopping-assistant";
 export const interests=[
  {id:"tech",label:"Technology",href:"/lifestyle#tech",description:"Useful device accessories and technology ideas."},
@@ -11,6 +12,8 @@ export const discoveryBudgets=[["all","Any budget"],["25","Under $25"],["50","Un
 export type Preferences={interests:string[];budget:string};
 export const emptyPreferences=():Preferences=>({interests:[],budget:"all"});
 export const preferenceKey="dealwovo.discovery.v1";
+export const preferenceChanged="dealwovo:discovery-preferences-changed";
+const categories:Record<string,string>={tech:"electronics",home:"home",coffee:"kitchen",care:"beauty",travel:"travel",social:"toys"};
 export function readPreferences(raw:string|null):Preferences{
  if(!raw||raw.length>2048)return emptyPreferences();
  try{const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v)||!Array.isArray(v.interests))return emptyPreferences();
@@ -22,6 +25,17 @@ export function discoveryPaths(p:Preferences){return interests.filter(i=>p.inter
 /** Explicitly selected browser preferences become ordinary catalog filter links, never a tracking profile. */
 export function preferredShopPaths(p:Preferences){
  const safe=readPreferences(JSON.stringify(p));
- const categories:Record<string,string>={tech:"electronics",home:"home",coffee:"kitchen",care:"beauty",travel:"travel",social:"toys"};
  return discoveryPaths(safe).map(i=>({id:i.id,label:i.label,href:"/shop?"+new URLSearchParams({category:categories[i.id],budget:safe.budget}).toString()+"#verified-offers",assistantHref:assistantSearchHref("",categories[i.id],safe.budget)}));
+}
+
+/** Stable partition of already eligible, loaded offers. No product is added or excluded. */
+export function prioritizePreferredOffers<T extends {price_cents:number|null;currency:string;product:{category:{slug:string}}}>(offers:readonly T[],prefs:Preferences){
+ const safe=readPreferences(JSON.stringify(prefs));
+ const selected=new Set(safe.interests.map(i=>categories[i]));
+ if(!selected.size&&safe.budget==="all")return {offers:[...offers],matched:0};
+ const matched:T[]=[],other:T[]=[];
+ for(const offer of offers){
+  ((selected.size===0||selected.has(offer.product.category.slug))&&matchesShopBudget(offer,safe.budget as Filters["budget"])?matched:other).push(offer);
+ }
+ return {offers:[...matched,...other],matched:matched.length};
 }

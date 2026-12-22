@@ -143,6 +143,18 @@ console.log("PASS featured price signals: same offer, matching current price, mi
 console.log("PASS featured showcase: existing verified catalog, five-product cap, honest label and empty state");
 assert.deepEqual(prefs.preferredShopPaths({interests:["tech","coffee","unknown","tech"],budget:"50"}).map(p=>p.href),["/shop?category=electronics&budget=50#verified-offers","/shop?category=kitchen&budget=50#verified-offers"]);
 assert.deepEqual(prefs.preferredShopPaths(prefs.emptyPreferences()),[]);
+const preferredFixtures=[
+ {...sample[0],id:"new-home",price_cents:4000,currency:"USD"},
+ {...sample[0],id:"selected-tech",price_cents:4999,currency:"USD",product:{...sample[0].product,category:{slug:"electronics",name:"Electronics"}}},
+ {...sample[0],id:"over-budget",price_cents:5000,currency:"USD",product:{...sample[0].product,category:{slug:"electronics",name:"Electronics"}}},
+ {...sample[0],id:"unknown-price",price_cents:null,currency:"USD",product:{...sample[0].product,category:{slug:"electronics",name:"Electronics"}}}
+];
+assert.deepEqual(prefs.prioritizePreferredOffers(preferredFixtures,{interests:["tech"],budget:"50"}).offers.map(o=>o.id),["selected-tech","new-home","over-budget","unknown-price"]);
+assert.equal(prefs.prioritizePreferredOffers(preferredFixtures,{interests:["tech"],budget:"50"}).matched,1);
+assert.equal(prefs.prioritizePreferredOffers(preferredFixtures,{interests:["tech"],budget:"150plus"}).matched,0);
+assert.deepEqual(prefs.prioritizePreferredOffers(preferredFixtures,prefs.emptyPreferences()).offers,preferredFixtures);
+assert.deepEqual(prefs.prioritizePreferredOffers(preferredFixtures,{interests:["unknown"],budget:"invalid"}).offers,preferredFixtures);
+assert.ok(fs.readFileSync("app/shop/ShopCatalog.tsx","utf8").includes("prioritizePreferredOffers"));
 const handoffs=prefs.preferredShopPaths({interests:["tech","coffee"],budget:"50"});
 const assistant=require(path.join(dir,"shopping-assistant.js"));
 for(const [i,category] of ["electronics","kitchen"].entries()){

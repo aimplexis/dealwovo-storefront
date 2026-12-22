@@ -1,3 +1,4 @@
+import {buyingChecks} from "./recommendation-evidence";
 import type {AssistantOffer} from "./shopping-assistant";
 export const MAX_COMPARE=4;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,4 +33,11 @@ export function comparePrices(offers:readonly AssistantOffer[]){
 export function comparisonPrice(n:number|null,currency:string){
  if(currency!=="USD"||typeof n!=="number"||!Number.isSafeInteger(n)||n<=0)return "See retailer price";
  return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n/100);
+}
+
+/** Compare only selected, current recorded prices; overall delivered value remains unknown. */
+export function selectedValueEvidence(offers:readonly AssistantOffer[],now:number){
+ const current=Number.isFinite(now)?currentComparison(offers,offers.map(o=>o.id),now):[];
+ const summary=new Set(current.map(o=>o.id)).size===current.length?comparePrices(current):null;
+ return current.map(o=>({id:o.id,recordedDifferenceCents:summary?o.price_cents!-summary.min:null,fullValue:"unknown" as const,checks:buyingChecks(o.product.category.slug)}));
 }
