@@ -21,3 +21,16 @@ export function applyConciergeKeyword(request:Request,keyword:string):{ok:true;r
  const next={...request,need:keyword,maxBudget:cents===null?"":(cents/100).toFixed(2)};
  const plan=planShopping(next);return plan.ok?{ok:true,request:next}:plan;
 }
+
+/** Ask for a concrete product direction, never silently change a shopper's request. */
+export function conversationalChoices(request:Request){
+ const plan=planShopping(request);if(!plan.ok)return null;
+ // A broad recipient/goal request is not a product specification. Offer existing editorial paths.
+ const need=request.need.toLowerCase();
+ const broad=request.purpose==="gift"||/\b(gift|present|ideas?|someone|organize|improve|simplify|make .* easier)\b/.test(need);
+ if(!broad)return null;
+ const interests=[{id:"cooking",pattern:/\b(cook(?:ing|s)?|kitchen|baking|chef)\b/},{id:"travel",pattern:/\b(travel(?:ing|ling)?|trip|vacation|packing)\b/},{id:"home",pattern:/\b(home|organize|storage)\b/},{id:"workspace",pattern:/\b(office|desk|work(?:space)?)\b/},{id:"comfort",pattern:/\b(comfort|cozy|relax)\b/},{id:"routine",pattern:/\b(routine|personal care)\b/}];
+ const selected=interests.filter(i=>i.pattern.test(need)).map(i=>i.id);
+ const goals=selected.length?conciergeGoals.filter(g=>selected.includes(g.id)):conciergeGoals;
+ return {question:"Would you prefer one of these product ideas?",ideas:goals.map(g=>g.ideas[0]).slice(0,6)};
+}

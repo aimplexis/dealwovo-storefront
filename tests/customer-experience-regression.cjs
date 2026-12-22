@@ -18,6 +18,12 @@ assert.equal(prefs.discoveryPaths({interests:["travel"],budget:"50"})[0].href,"/
 assert.equal(guide.conciergeGoal("invalid"),null);
 assert.equal(new Set(guide.conciergeGoals.map(g=>g.id)).size,6);
 for(const g of guide.conciergeGoals){assert.equal(guide.conciergeGoal(g.id),g);assert.equal(g.ideas.length,2);assert.ok(g.first&&g.ideas.every(i=>i.keyword&&i.check));}
+const broad={need:"Gift for my wife who enjoys cooking and traveling under $100",category:"all",maxBudget:"",purpose:"gift"};
+const questions=guide.conversationalChoices(broad);assert.ok(questions);assert.deepEqual(questions.ideas.map(i=>i.keyword),["packing organizer","measuring tool"]);
+const narrowed=guide.applyConciergeKeyword(broad,"measuring tool");assert.equal(narrowed.ok,true);assert.equal(narrowed.request.maxBudget,"99.99");assert.equal(narrowed.request.purpose,"gift");
+assert.equal(guide.conversationalChoices({...broad,need:"not cooking"}),null);
+assert.equal(guide.conversationalChoices({...broad,need:"headphones",purpose:"self"}),null);
+console.log("PASS conversational clarification: explicit editorial choice, no silent broadening, budget and gift context preserved");
 const request={need:"Headphones under $50",category:"electronics",maxBudget:"60",purpose:"self"};
 const next=guide.applyConciergeKeyword(request,"cable organizer");
 assert.equal(next.ok,true);assert.deepEqual(next.request,{need:"cable organizer",category:"electronics",maxBudget:"49.99",purpose:"self"});
