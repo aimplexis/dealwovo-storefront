@@ -35,6 +35,7 @@ globalThis.fetch=async function(input,init){
   const rows=route==="marketing_commission_entries"?ledger:receipts;
   return new Response(JSON.stringify(rows),{status:200,headers:{"Content-Type":"application/json","Content-Range":"0-"+(rows.length-1)+"/"+rows.length}});
  }
+ if(route==="rpc/monthly_finance_scale")return reply({code:"PGRST202",message:"Not installed in candidate fixture"},404);
  if(route==="catalog_feed_sources"&&role==="owner")return reply([]);
  if(["rpc/marketing_revenue_report","rpc/profitability_report"].includes(route)){
   if(role!=="owner")return reply({message:"Owner required"},403);
@@ -47,8 +48,14 @@ globalThis.fetch=async function(input,init){
  if(route==="rpc/catalog_quality_report")return role==="owner"?reply({totals:{eligible:0,expired:0,blocked:0,expiring:0}}):reply({message:"Owner required"},403);
  if(route==="growth_supervisor_control")return role==="owner"?reply({mode:"observe",updated_at:iso(now)}):reply({message:"Owner required"},403);
  if(route==="growth_supervisor_tasks")return role==="owner"?reply([{id:"fixture-task",task_key:"source_access",lane:"sourcing",priority:1,status:"blocked",detail:"Synthetic owner handoff.",attempts:0,retry_at:null,updated_at:iso(now)}]):reply({message:"Owner required"},403);
+ if(route==="catalog_categories"&&!role)return reply([{slug:"electronics",name:"Electronics"}]);
  if(["catalog_categories","catalog_merchants","catalog_admin_events"].includes(route))return reply([]);
- if(role&&["catalog_products","catalog_offers"].includes(route))return reply([]);
+ if(role&&["catalog_products","catalog_offers"].includes(route)){
+  const offset=Number(url.searchParams.get("offset")??0),limit=Number(url.searchParams.get("limit")??50);
+  const rows=Array.from({length:51},(_,i)=>({id:"synthetic-admin-"+i,title:"Fixture catalog product "+(i+1),slug:"fixture-admin-"+i,description:"Synthetic only",image_url:null,status:"draft",category_id:"fixture-category",product_id:"fixture-product",merchant_id:"fixture-merchant",product:{title:"Fixture catalog offer "+(i+1)},affiliate_url:"https://retailer.example.com/fixture",price_cents:100,currency:"USD",verified_at:null,expires_at:null}));
+  const page=rows.slice(offset,offset+limit);
+  return new Response(JSON.stringify(page),{headers:{"Content-Type":"application/json","Content-Range":offset+"-"+(offset+page.length-1)+"/"+rows.length}});
+ }
 
  if(route==="rpc/current_daily_deal")return reply({day:iso(now).slice(0,10),validUntil:iso(now+86400000),offer:offers[0]});
  if(route==="rpc/reviewed_price_changes")return reply(changes);
@@ -59,6 +66,12 @@ globalThis.fetch=async function(input,init){
   return reply([]);
  }
  if(route==="catalog_offers"){
+  if(headers.get("Prefer")?.includes("count=exact")){
+   const fixtureRows=[...Array.from({length:500},(_,i)=>({...offers[0],id:"00000000-0000-4000-8000-"+String(i+1000).padStart(12,"0"),product:{...product,id:"fixture-other-"+i,title:"Fixture kitchen organizer",description:"Synthetic only",slug:"fixture-other-"+i}})),...offers.map((o,i)=>({...o,id:"00000000-0000-4000-8000-"+String(i+2000).padStart(12,"0")}))];
+   const cursor=url.searchParams.get("id")?.replace(/^gt\./,""),rows=fixtureRows.filter(o=>!cursor||o.id>cursor);
+   const page=rows.slice(0,Number(url.searchParams.get("limit")??500));
+   return new Response(JSON.stringify(page),{headers:{"Content-Type":"application/json","Content-Range":"0-"+(page.length-1)+"/"+rows.length}});
+  }
   if(url.searchParams.has("id")&&url.searchParams.get("select")==="affiliate_url")return reply(null);
   return reply(offers);
  }
